@@ -1,0 +1,2269 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#f5f0e5">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="צאשי">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%232c5a40'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&family=Frank+Ruhl+Libre:wght@500;700&family=Suez+One&display=swap" rel="stylesheet">
+<title>צאשי</title>
+<style>
+/*
+  VOICE   quiet, practical – a madrich's notebook, not a tech product
+  IDEA    the paper attendance book: cream pages, ruled lines, ink, a green stamp
+  PICTURE the day as a ruled hour sheet with cards placed on it
+  COLOUR  cream paper, near-black green ink, forest green; clay / wheat / sage for status
+  TYPE    Frank Ruhl Libre for titles and numbers, Assistant for everything else
+*/
+:root{
+  --paper:#f5f0e5; --card:#fffcf5; --ink:#1c2620; --ink2:#4b5850; --muted:#878c80; --faint:#c9c2b2; --line:#e3dbca; --soft:#ece5d5; --soft2:#f1ebde;
+  --green:#2c5a40; --green2:#22482f; --gsoft:#dde8da;
+  --ok:#2f7a4c; --okbg:#e1edde; --bad:#a9432c; --badbg:#f4e1d8; --late:#9b6c0e; --latebg:#f3e8cc; --exc:#40627f; --excbg:#e0e7ec; --kis:#6d5a2c; --kisbg:#ece3c8;
+  --boy:#3b5568; --boybg:#dde5e8; --girl:#93452f; --girlbg:#f1dfd3; --now:#b5452f;
+  --serif:"Frank Ruhl Libre","Times New Roman",serif;
+  --ease:cubic-bezier(.32,.72,0,1); --ease-out:cubic-bezier(.23,1,.32,1);
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+  --gut:58px;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none;touch-action:pan-x pan-y;background:var(--paper);color-scheme:light}
+html.locked{overflow:hidden}
+body{min-height:100dvh;font-family:Assistant,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Hebrew",Arial,sans-serif;color:var(--ink);font-size:16px;line-height:1.45;overscroll-behavior:none;-webkit-font-smoothing:antialiased;background:var(--paper)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;text-align:inherit}
+a{color:var(--green)}
+.ic{flex:none;display:block}
+[dir=ltr]{text-align:left}
+#view{max-width:640px;margin:0 auto;padding-bottom:calc(var(--safe-b) + 86px);min-height:100dvh}
+.page{animation:fadeUp .3s var(--ease-out) backwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pad{padding:0 18px}
+.ph{padding:calc(var(--safe-t) + 22px) 20px 14px}
+.ph small{display:block;color:var(--muted);font-size:14.5px}
+.ph h1{font-family:var(--serif);font-size:34px;font-weight:700;line-height:1.1}
+.ph-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+
+/* ── header + week ── */
+.cal-head{position:sticky;top:0;z-index:6;background:var(--paper);padding:calc(var(--safe-t) + 16px) 18px 0;border-bottom:1px solid var(--line)}
+.cal-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{position:relative;min-width:0;display:flex;flex-direction:column}
+.brand-main{display:flex;flex-direction:column;transition:opacity .22s var(--ease-out),transform .3s var(--ease-out)}
+.brand-alt{position:absolute;right:0;top:50%;white-space:nowrap;font-family:"Suez One",var(--serif);font-size:27px;line-height:1.1;color:var(--ink);opacity:0;transform:translateY(calc(-50% + 8px));transition:opacity .22s var(--ease-out),transform .3s var(--ease-out);pointer-events:none}
+html.mode-adhoc .brand-main{opacity:0;transform:translateY(-8px)}
+html.mode-adhoc .brand-alt{opacity:1;transform:translateY(-50%)}
+/* while the + sheet is open the top bar stays bright above the dimmed page; a tap on it closes the sheet like the dimmed area */
+html.mode-adhoc .cal-head{z-index:60;pointer-events:none}
+.month{flex-wrap:wrap;row-gap:2px}
+.wm-row{display:flex;align-items:center;gap:8px}
+.month>span:first-child{white-space:nowrap}
+.month .heb{font-size:17px;color:var(--muted)}
+.wordmark{font-family:"Suez One",var(--serif);font-size:37px;font-weight:400;line-height:1.05;color:var(--ink);letter-spacing:.3px}
+.month{font-family:var(--serif);font-size:21px;font-weight:500;line-height:1.15;color:var(--muted);margin-top:1px;display:flex;align-items:center;gap:8px}
+.caps{display:flex;align-items:center;padding:4px;border-radius:99px;background:rgba(255,252,245,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:0 6px 18px -12px rgba(40,30,10,.35)}
+.caps button{width:50px;height:44px;border-radius:99px;display:grid;place-items:center;color:var(--ink);transition:background .15s,transform .12s var(--ease-out)}
+.caps button:active{background:var(--soft);transform:scale(.92)}
+.allwrap{position:relative;overflow:hidden}
+.allrow{display:flex;align-items:flex-start;gap:6px;padding:2px 0 10px}
+.allrow.leaving{position:absolute;top:0;left:0;right:0}
+.allrow .lbl{width:var(--gut);flex:none;text-align:center;font-size:13px;color:var(--muted);padding-top:7px}
+.allrow .bars{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.allbar{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:10px;background:var(--soft);font-weight:600;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.allbar .ic{color:var(--ink2)}
+.panel .box{margin:0 0 12px}
+.panel .tools{margin:0 0 4px}
+.panel .pad{padding:0}
+.panel .note{margin:0 0 12px}
+.sh-head .addbtn{width:38px;height:38px;border-radius:50%;background:var(--green);color:var(--card);display:grid;place-items:center;flex:none}
+.plus{width:50px;height:50px;border-radius:15px;background:var(--green);color:var(--card);display:grid;place-items:center;flex:none;transition:transform .14s var(--ease-out),background .2s}
+.plus:active{transform:scale(.93);background:var(--green2)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);margin:16px -8px 12px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 0}
+.wd span{font-size:13px;color:var(--muted);white-space:nowrap}
+.wd.on span{color:var(--ink);font-weight:700}
+.wd.today:not(.on) span{color:var(--green);font-weight:600}
+.wd b{font-family:var(--serif);font-size:21px;font-weight:500;color:var(--muted);width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-variant-numeric:lining-nums tabular-nums;position:relative;transition:background .2s,color .2s}
+.wd.today b{color:var(--green);font-weight:700}
+.wd.today b::after{content:"";position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:currentColor}
+.wd.on b{background:var(--green);color:var(--card)}
+.wd.on.pop b{animation:dayPop .34s var(--ease-out)}
+@keyframes dayPop{from{transform:scale(.8);opacity:.35}to{transform:none;opacity:1}}
+.wd.shabbat b{color:var(--faint)}
+.wd.shabbat.on b{color:var(--card)}
+
+/* ── strips under the header ── */
+
+/* ── timeline ── */
+.days{position:relative;overflow-x:clip;touch-action:pan-y}
+@supports not (overflow-x:clip){.days{overflow:hidden}}
+.dayin{will-change:auto}
+.dayin.ghost{position:absolute;top:0;left:0;right:0;pointer-events:none}
+.tl{position:relative;margin-top:20px;--H:100px}
+.tl.tight .hl small{display:none}
+.tl.pinching .card{transition:none}
+.card.micro{padding:2px 10px;justify-content:center}
+.card.micro h4{font-size:13.5px;line-height:1.2;-webkit-line-clamp:1}
+.card.c-skip.micro{padding:0 10px}
+.card.c-skip.micro .g{font-size:12.5px}
+/* like iPhone Calendar: the hour sits on its line, the line starts right after it and stops a little before the edge */
+.hr{position:absolute;left:0;right:0;height:0}
+.hr::before{content:"";position:absolute;left:8px;right:calc(var(--gut) - 2px);border-top:1px solid var(--line)}
+.hl{position:absolute;right:0;top:-11px;width:var(--gut);padding:0 4px 0 6px;text-align:left;line-height:1.1;color:var(--ink2)}
+.hl b{display:block;text-align:left;font-family:var(--serif);font-size:19px;font-weight:500;font-variant-numeric:lining-nums}
+.hl small{display:block;text-align:left;font-size:11.5px;color:var(--muted);margin-top:1px}
+.now{position:absolute;left:0;right:0;height:0;border-top:2px solid var(--green);z-index:4;pointer-events:none}
+.now i{position:absolute;right:3px;top:-13px;font-style:normal;background:var(--green);color:var(--card);font-size:13.5px;font-weight:700;line-height:24px;padding:0 8px;border-radius:12px;font-variant-numeric:tabular-nums}
+.hl.hide{visibility:hidden}
+.sunmk{position:absolute;right:0;top:-9px;width:var(--gut);padding:0 2px 0 4px;text-align:left;line-height:1.1;color:#a8700f;pointer-events:none;z-index:1}
+.sunmk b{display:flex;align-items:center;gap:2px;height:18px;font-size:12.5px;letter-spacing:-.2px;font-weight:700;font-variant-numeric:tabular-nums}
+.sunmk::after{content:"";position:absolute;left:-7px;top:9px;width:9px;border-top:1.5px solid currentColor;opacity:.55}
+.card{position:absolute;z-index:2;border-radius:14px;padding:12px 14px;text-align:right;overflow:hidden;display:flex;flex-direction:column;transition:transform .16s var(--ease-out);background:var(--card);border:1px solid var(--line)}
+.card:active{transform:scale(.985)}
+.card.c-now{background:var(--gsoft);border-color:var(--green);box-shadow:inset 0 0 0 .5px var(--green)}
+.card.c-ok{background:var(--okbg);border-color:#cfdfca}
+.card.c-bad{background:var(--badbg);border-color:#e9cfc2}
+.card.c-late{background:var(--latebg);border-color:#e6d8b2}
+.card.c-skip{background:var(--paper);border:1px dashed var(--faint);padding:4px 12px;justify-content:center}
+.c-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.c-top h4{font-size:17px;font-weight:700;line-height:1.25;min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.c-ic{flex:none;color:var(--ink2);margin-top:1px}
+.c-ic.done{color:var(--ok)}
+.c-sub{font-size:14.5px;color:var(--ink2);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-mid{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:4px}
+.c-mid .c-sub{margin:0}
+.c-bot{margin-top:auto;border-top:1px solid rgba(28,38,32,.08);padding-top:9px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.c-time{display:flex;align-items:center;gap:6px;font-size:14.5px;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.card.mini{padding:6px 12px;justify-content:center}
+.c-bell{display:inline-flex;vertical-align:-1px;margin-inline-start:6px;color:var(--green);opacity:.8}
+.c-bell .ic{width:14px;height:14px}
+.card.mini .c-top{align-items:center}
+.card.mini h4{font-size:15.5px;-webkit-line-clamp:1}
+.card.mini .c-time{font-size:13.5px;color:var(--ink2)}
+.c-skip .g{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden}
+.c-skip .g b{font-weight:600;color:var(--ink2);overflow:hidden;text-overflow:ellipsis}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:6px;background:var(--soft);color:var(--ink2);vertical-align:middle;margin-inline-start:4px}
+.live{color:var(--green);font-weight:700}
+.avs{display:flex;align-items:center;flex-direction:row-reverse}
+.avs i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;border:2px solid var(--card);margin-right:-8px;background:var(--boybg);color:var(--boy)}
+.avs i.f{background:var(--girlbg);color:var(--girl)}
+.avs i.more{background:var(--ink);color:var(--card);font-size:11.5px}
+.avs i:last-child{margin-right:0}
+.tl-empty{position:absolute;top:30px;left:14px;right:calc(var(--gut) + 6px);text-align:center;color:var(--muted);padding:24px 12px;border:1px dashed var(--faint);border-radius:14px;background:var(--card);z-index:2}
+.tl-empty b{display:block;color:var(--ink);font-size:17px;font-family:var(--serif);font-weight:500;margin-bottom:4px}
+
+/* ── generic ── */
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:0 18px 14px}
+.box h3{font-family:var(--serif);font-size:20px;font-weight:500;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.hint{font-size:14px;color:var(--muted);margin-top:6px}
+.btn{height:50px;padding:0 20px;border-radius:14px;font-weight:600;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--soft);color:var(--ink);transition:transform .14s var(--ease-out),background .2s,opacity .2s;white-space:nowrap}
+.btn:active{transform:scale(.97);background:#e3dbc9}
+.btn.primary{background:var(--green);color:var(--card)}
+.btn.primary:active{background:var(--green2)}
+.btn.danger{background:var(--badbg);color:var(--bad)}
+.btn.sm{height:40px;padding:0 15px;border-radius:12px;font-size:15px}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>.btn{flex:1}
+.field{display:block;margin-top:12px}
+.field>span{display:block;font-size:14px;color:var(--ink2);margin:0 4px 6px}
+input[type=text],input[type=url],input[type=password],input[type=search],input[type=time],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--soft2);border:1.5px solid var(--line);border-radius:13px;padding:12px 14px;outline:none;transition:border-color .2s,background .2s;-webkit-appearance:none;appearance:none}
+input:focus,textarea:focus{border-color:var(--green);background:var(--card)}
+textarea{min-height:120px;resize:vertical;line-height:1.55}
+::placeholder{color:#a8a596}
+.search{position:relative;display:block}
+.search .ic{position:absolute;top:50%;right:13px;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.search input{padding-right:40px;height:46px;padding-top:0;padding-bottom:0}
+.seg{display:flex;padding:3px;border-radius:13px;background:var(--soft)}
+.seg button{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;height:38px;border-radius:10px;font-size:15px;font-weight:600;color:var(--muted);transition:background .25s var(--ease),color .2s}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(40,30,10,.12)}
+.gseg button{color:#a9a597}
+.aseg{flex:none;width:186px}
+.aseg.wide{width:100%}
+#evAlertRow[hidden]{display:none}
+.aseg button{font-size:14.5px;height:36px}
+.gseg button.on{color:var(--ink)}
+.gseg button.on[data-v=m]{color:var(--boy)}
+.gseg button.on[data-v=f]{color:var(--girl)}
+.tools .seg.gseg,.att-tools .seg.gseg{width:150px}
+.sw{position:relative;width:51px;height:31px;flex:none;display:inline-block}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;border-radius:99px;background:#d9d1bf;transition:background .25s}
+.sw i::after{content:"";position:absolute;top:2px;right:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .32s var(--ease)}
+.sw input:checked+i{background:var(--green)}
+.sw input:checked+i::after{transform:translateX(-20px)}
+.sw input:disabled+i{opacity:.4}
+.line{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0}
+.line+.line{border-top:1px solid var(--line)}
+.line .t{flex:1;min-width:0}
+.line .t b{display:block;font-weight:600}
+.line .t small{display:block;color:var(--muted);font-size:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin-top:10px;scrollbar-width:none;overscroll-behavior-x:contain}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 13px;border-radius:10px;font-size:14.5px;background:var(--soft);white-space:nowrap}
+.chip:active{background:#e3dbc9}
+.stepper{display:flex;align-items:center;gap:2px;padding:3px;border-radius:12px;background:var(--soft)}
+.stepper button{display:grid;place-items:center;text-align:center;width:38px;height:36px;border-radius:10px;font-size:20px;line-height:1}
+.stepper button:active{background:var(--card)}
+.stepper b{min-width:30px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--faint)}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.warn{background:#d39b2a}
+details{border-radius:13px;background:var(--soft2);margin-top:8px;border:1px solid var(--line)}
+summary{list-style:none;padding:13px 15px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary .n{font-family:var(--serif);font-size:18px;color:var(--green);min-width:16px}
+details>div{padding:0 15px 14px;color:var(--ink2);font-size:15px}
+details ol,details ul{padding-inline-start:20px}
+details li{margin:4px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;background:var(--soft);padding:1px 6px;border-radius:5px;direction:ltr;unicode-bidi:embed}
+.empty{text-align:center;padding:28px 20px;color:var(--muted)}
+.skel{height:64px;border-radius:14px;margin:0 18px 10px;background:linear-gradient(100deg,var(--soft2) 30%,var(--card) 50%,var(--soft2) 70%);background-size:300% 100%;animation:shimmer 1.3s infinite}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:0 0}}
+.note{display:flex;gap:10px;align-items:flex-start;padding:13px 15px;border-radius:14px;background:var(--latebg);color:#6b4b07;font-size:15px;margin:0 18px 14px}
+.note.err{background:var(--badbg);color:#7c2a18}
+.note.info{background:var(--gsoft);color:#1f4430}
+.note .ic{margin-top:2px}
+.demo-pill{display:inline-block;padding:1px 8px;border-radius:6px;font-size:12.5px;font-weight:600;background:var(--latebg);color:#6b4b07}
+
+/* ── people ── */
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14.5px;flex:none;background:var(--boybg);color:var(--boy)}
+.av.f{background:var(--girlbg);color:var(--girl)}
+.av.off{filter:grayscale(1);opacity:.5}
+.grp{display:flex;align-items:baseline;justify-content:space-between;font-family:var(--serif);font-size:19px;font-weight:500;color:var(--ink);padding:16px 2px 6px;border-bottom:1.5px solid var(--ink)}
+.grp small{font-family:Assistant,sans-serif;font-size:14px;color:var(--muted);font-weight:400}
+.grp-end{display:flex;align-items:center;gap:10px}
+.sortbtn{display:inline-flex;align-items:center;gap:5px;font-family:Assistant,sans-serif;font-size:13.5px;font-weight:600;color:var(--ink2);background:var(--soft);border-radius:99px;padding:5px 11px 5px 10px;transition:transform .12s var(--ease-out),background .15s}
+.sortbtn:active{transform:scale(.95);background:var(--soft2)}
+.person{display:flex;align-items:center;gap:12px;width:100%;padding:11px 2px;border-bottom:1px solid var(--line)}
+.person:active{background:var(--soft2)}
+.p-main{flex:1;min-width:0}
+.p-main b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-main small{display:block;font-size:14px;color:var(--muted)}
+.p-main small .bad{color:var(--bad)}.p-main small .late{color:var(--late)}
+.tools{display:flex;gap:8px;align-items:center;margin:0 18px 4px}
+.tools .search{flex:1}
+.tools .seg{flex:none;width:180px}
+.kis-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.wknav{display:flex;align-items:center;gap:2px;font-size:14.5px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.wknav button{width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
+.wknav button:active{background:var(--soft)}
+.kis-slot{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:13px;background:var(--soft2);border:1px solid var(--line);margin-top:8px}
+.kis-slot .lbl{font-size:13.5px;color:var(--muted);width:28px}
+.kis-slot b{flex:1;font-weight:600}
+.kis-slot .ph2{flex:1;color:var(--green);font-weight:600}
+
+/* ── sheets ── */
+.sheet-wrap,.dlg-wrap{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+.sheet-wrap.open,.dlg-wrap.open{pointer-events:auto}
+.scrim{position:absolute;inset:0;background:rgba(28,30,20,.32);opacity:0;transition:opacity .35s}
+.open>.scrim{opacity:1}
+.sheet{position:relative;width:min(640px,100%);max-height:calc(100dvh - var(--safe-t) - 14px);border-radius:24px 24px 0 0;background:var(--card);padding:0 18px calc(14px + var(--safe-b));display:flex;flex-direction:column;outline:none;transform:translateY(105%);transition:transform .46s var(--ease);box-shadow:0 -10px 30px -14px rgba(40,30,10,.35)}
+.open>.sheet{transform:none}
+.sheet.full{height:calc(100dvh - var(--safe-t) - 14px)}
+.grab{flex:none;height:22px;display:grid;place-items:center;touch-action:none;cursor:grab}
+.grab i{width:40px;height:5px;border-radius:3px;background:var(--faint)}
+.sh-head{display:flex;align-items:flex-start;gap:10px;padding:2px 0 12px}
+.sh-head .t{flex:1;min-width:0}
+.sh-head h2{font-family:var(--serif);font-size:25px;font-weight:500;line-height:1.2}
+.sh-head p{color:var(--muted);font-size:15px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:2px}
+.xbtn{width:38px;height:38px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}
+.xbtn.done{width:44px;height:44px;margin-top:-3px;background:var(--green);color:var(--card);box-shadow:0 6px 14px -8px rgba(44,90,64,.7);transition:transform .12s var(--ease-out),opacity .2s}
+.xbtn.done:active{transform:scale(.9)}
+.xbtn.done.busy{opacity:.6;pointer-events:none}
+.xbtn:active{background:#e3dbc9}
+.sh-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -18px;padding:2px 18px 10px}
+.sh-foot{flex:none;display:flex;gap:10px;padding-top:10px}
+/* scroll edge (like iOS 26): rows dissolve into the sheet colour under the fixed parts, and come back at the top */
+.edge{position:relative;height:0;z-index:3;pointer-events:none;opacity:0;flex:none}
+.edge::before{content:"";position:absolute;left:-18px;right:-18px;height:42px;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.edge.top::before{top:0;background:linear-gradient(to bottom,var(--card) 0,var(--card) 7px,rgba(255,252,245,.82) 18px,rgba(255,252,245,.35) 32px,rgba(255,252,245,0) 42px);-webkit-mask-image:linear-gradient(to bottom,#000 45%,transparent);mask-image:linear-gradient(to bottom,#000 45%,transparent)}
+.edge.bot::before{bottom:0;height:30px;background:linear-gradient(to top,var(--card) 0,rgba(255,252,245,.7) 12px,rgba(255,252,245,0) 30px);-webkit-mask-image:linear-gradient(to top,#000 40%,transparent);mask-image:linear-gradient(to top,#000 40%,transparent)}
+.sh-foot .btn{flex:1}
+.dlg-wrap{align-items:center;padding:24px;z-index:80}
+.dlg{position:relative;width:min(360px,100%);border-radius:20px;background:var(--card);padding:22px 20px 18px;text-align:center;transform:scale(.95);opacity:0;transition:transform .3s var(--ease),opacity .2s;box-shadow:0 20px 50px -20px rgba(40,30,10,.45)}
+.open>.dlg{transform:none;opacity:1}
+.dlg h3{font-family:var(--serif);font-size:21px;font-weight:500;margin-bottom:8px}
+.dlg-text{color:var(--ink2);font-size:15px;margin-bottom:16px;white-space:pre-wrap;max-height:40dvh;overflow:auto;text-align:right;background:var(--soft2);border-radius:12px;padding:12px}
+.dlg-btns{display:flex;gap:10px}.dlg-btns .btn{flex:1}
+
+/* ── attendance ── */
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.stat{border-radius:12px;padding:8px 2px 6px;text-align:center;background:var(--soft2);border:1px solid var(--line)}
+.stat b{display:block;font-family:var(--serif);font-size:24px;font-weight:500;line-height:1.05;font-variant-numeric:lining-nums tabular-nums}
+.stat span{font-size:12.5px;color:var(--ink2)}
+.stat.ok{background:var(--okbg);border-color:transparent}.stat.ok b{color:var(--ok)}
+.stat.bad{background:var(--badbg);border-color:transparent}.stat.bad b{color:var(--bad)}
+.stat.late{background:var(--latebg);border-color:transparent}.stat.late b{color:var(--late)}
+.stat.exc{background:var(--excbg);border-color:transparent}.stat.exc b{color:var(--exc)}
+.pbar{display:flex;height:5px;border-radius:9px;overflow:hidden;background:var(--soft);margin:10px 0 2px}
+.pbar i{display:block;height:100%;transition:width .4s var(--ease-out)}
+.pbar .ok{background:var(--ok)}.pbar .late{background:#c9962e}.pbar .bad{background:var(--bad)}.pbar .exc{background:var(--exc)}
+.save-ind{font-size:13px;color:var(--muted);min-height:18px}
+.save-ind.err{color:var(--bad)}
+.att-tools{display:flex;gap:8px;margin:8px 0 2px;align-items:center}
+.att-tools .search{flex:1}
+.att-tools .seg{flex:none;width:180px}
+.tr{display:flex;align-items:center;gap:11px;padding:8px 2px;border-bottom:1px solid var(--line)}
+.tr .av{width:36px;height:36px;font-size:13.5px}
+.tr-name{flex:1;min-width:0}
+.tr-name b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-name small{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr[data-s=a] .tr-name b{color:var(--bad)}
+.tr.kis .tr-name small{color:var(--kis)}
+.mk{display:flex;gap:5px;flex:none}
+.mk button{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#9a978a;background:var(--soft2);border:1px solid var(--line);transition:background .16s,color .16s,transform .12s var(--ease-out)}
+.mk button:active{transform:scale(.88)}
+.tr[data-s=p] .mk [data-s=p]{background:var(--ok);border-color:var(--ok);color:#fff}
+.tr[data-s=a] .mk [data-s=a]{background:var(--bad);border-color:var(--bad);color:#fff}
+.tr[data-s=l] .mk [data-s=l]{background:#c9962e;border-color:#c9962e;color:#fff}
+.tr[data-s=e] .mk [data-act=mark-more]{background:var(--exc);border-color:var(--exc);color:#fff}
+.warnbox{display:flex;gap:8px;align-items:center;padding:11px 13px;border-radius:12px;background:var(--latebg);color:#6b4b07;font-size:14.5px;margin-bottom:10px}
+.st-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0}
+.st-btn{height:54px;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;background:var(--soft2);border:1px solid var(--line)}
+.st-btn.on[data-s=p]{background:var(--ok);color:#fff}.st-btn.on[data-s=a]{background:var(--bad);color:#fff}
+.st-btn.on[data-s=l]{background:#c9962e;color:#fff}.st-btn.on[data-s=e]{background:var(--exc);color:#fff}
+.msg-box{min-height:220px;font-size:16px}
+.log-item{padding:12px 0}
+.log-item+.log-item{border-top:1px solid var(--line)}
+.log-item .meta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:3px}
+.log-item p{font-size:15px;color:var(--ink2);white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pick{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border-radius:13px;margin-bottom:6px;background:var(--soft2);border:1px solid var(--line)}
+.pick.on{background:var(--gsoft);border-color:var(--green)}
+.draft{margin-top:12px;animation:fadeUp .3s var(--ease-out) both}
+.draft-label{font-size:14px;color:var(--green);font-weight:600;margin:0 4px 6px}
+.steps{display:flex;gap:6px;margin:0 0 14px}
+.steps i{flex:1;height:4px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--green)}
+.qr{width:230px;height:230px;margin:6px auto 10px;border-radius:16px;background:#fff;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line)}
+.qr img{width:100%;height:100%;image-rendering:pixelated}
+
+/* ── gate ── */
+.gate{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--safe-t) + 24px) 24px calc(var(--safe-b) + 24px);max-width:420px;margin:0 auto}
+.gate .logo{width:66px;height:66px;border-radius:18px;background:var(--green);display:grid;place-items:center;color:var(--card);margin-bottom:18px}
+.gate h1{font-family:var(--serif);font-size:32px;font-weight:700}
+.gate h1.wordmark{font-family:"Suez One",var(--serif);font-size:40px;font-weight:400}
+.gate p{color:var(--ink2);margin:6px 0 18px}
+.gate .msg{color:var(--bad);font-size:15px;min-height:20px;margin-top:8px}
+
+/* ── bottom controls (like Apple Calendar) ── */
+.bottombar{position:fixed;z-index:30;left:16px;right:16px;bottom:max(12px, calc(var(--safe-b) - 6px));display:flex;align-items:center;justify-content:space-between;pointer-events:none;max-width:608px;margin:0 auto}
+.bottombar[hidden]{display:none}
+.bottombar>*{pointer-events:auto}
+.bottombar .caps{padding:5px}
+.bottombar .caps button{width:58px;height:46px}
+.todaybtn{height:56px;padding:0 24px;border-radius:99px;background:rgba(255,252,245,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:0 6px 18px -12px rgba(40,30,10,.35);font-family:var(--serif);font-size:20px;font-weight:700;transition:transform .12s var(--ease-out)}
+.todaybtn:active{transform:scale(.95)}
+
+/* ── pull to refresh ── */
+.ptr{position:fixed;top:calc(var(--safe-t) + 6px);left:50%;z-index:40;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;color:var(--green);opacity:0;transform:translateY(-50px);pointer-events:none;box-shadow:0 6px 16px -8px rgba(40,30,10,.4);visibility:hidden}
+.ptr.vis{visibility:visible}
+.ptr.back{transition:transform .35s var(--ease),opacity .3s}
+.ptr.spin .ic{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(-360deg)}}
+
+/* ── toast ── */
+.toast{position:fixed;z-index:100;top:calc(var(--safe-t) + 10px);left:50%;transform:translate(-50%,-150%);visibility:hidden;padding:12px 18px;border-radius:13px;font-weight:600;font-size:15px;max-width:calc(100% - 32px);text-align:center;transition:transform .45s var(--ease);pointer-events:none;background:var(--ink);color:var(--card);box-shadow:0 10px 26px -10px rgba(0,0,0,.4)}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+.toast.err{background:var(--bad)}
+
+@media (hover:hover) and (pointer:fine){
+  .btn:hover{filter:brightness(.97)}
+  .card:hover{filter:brightness(.985)}
+  .chip:hover,.person:hover{background:var(--soft2)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+@media (max-width:370px){
+  .mk button{width:34px;height:36px}
+  .att-tools .seg,.tools .seg{width:156px}
+  .ch-date .d b{font-size:22px}
+  .wd b{width:40px;height:40px}
+}
+
+/* ── big screens: hand the visitor over to their phone ── */
+.bigscreen{display:none;position:fixed;inset:0;z-index:300;place-items:center;padding:48px;background:var(--paper);overflow:auto}
+.bs{display:flex;align-items:center;gap:60px;max-width:880px}
+.bs-qr{flex:none;background:var(--card);border:1px solid var(--line);border-radius:30px;padding:20px;box-shadow:0 28px 56px -30px rgba(40,30,10,.4)}
+.bs-qr svg{display:block;width:232px;height:232px}
+.bs-txt{max-width:440px}
+.bs-txt .wordmark{font-size:58px;line-height:1}
+.bs-txt h2{font-family:var(--serif);font-size:30px;font-weight:700;line-height:1.2;margin:14px 0 10px}
+.bs-txt p{font-size:18.5px;color:var(--ink2);line-height:1.6}
+.bs-link{display:inline-flex;align-items:center;gap:12px;margin-top:24px;padding:6px 6px 6px 6px;padding-inline-start:16px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:16px;color:var(--ink)}
+.bs-link span{font-variant-numeric:tabular-nums}
+.bs-hint{margin-top:22px;font-size:15.5px!important;color:var(--muted)!important}
+@media (min-width:700px) and (min-height:500px){
+  .bigscreen{display:grid}
+  #view,#bottombar,.sheet-wrap,.dlg-wrap,.ptr,.toast{display:none!important}
+}
+@media (max-width:920px){
+  .bs{flex-direction:column;gap:34px;text-align:center}
+  .bs-txt{max-width:480px}
+}
+</style>
+</head>
+<body>
+<main id="view"></main>
+<nav class="bottombar" id="bottombar" aria-label="פעולות" hidden>
+  <div class="caps"><button data-act="compose" aria-label="הודעה לקבוצה" id="bbPen"></button><button data-act="nav" data-to="bot" aria-label="הגדרות הבוט" id="bbBot"></button></div>
+  <button class="todaybtn" data-act="now">היום</button>
+</nav>
+<div class="ptr" id="ptr" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="bigscreen" id="bigscreen"></div>
+
+<script>
+'use strict';
+{
+const VERSION = '2.4.0';
+const DEF_TEMPLATE = 'בעוד {דקות} דקות: *{משבצת}* ({שעה}){מיקום}';
+const DEF_SKIP = 'ארוחת, ארוחה, סעודה, הפסקה, הפסקת, breakfast, lunch, dinner, break';
+const SEED = [
+  ['הרטוב','בנימין','m'],['מור יוסף','אביה','f'],['שרגאי','כרמל','f'],['סויסה','נועם','f'],['לרמן','נטע טליה','f'],
+  ['אלנברג','מעיין','m'],['גורן','יהלי','f'],['זיו','רום','m'],['לוי','רוני','f'],['קוסטנוביץ','דב','m'],
+  ['זך','נופר','f'],['בן שושן','נהורה','f'],['סיבוני','אליה','f'],['הייני','עדן','f'],['בן עטר','עמית','f'],
+  ['לנקסנר','טליה רחל','f'],['נידם','יהלי','f'],['המר','ליאור','f'],['מינץ','נועה','f'],['כהן','עמית','m'],
+  ['פרס','יערי','m'],['אביב','אלי','m'],['יעקובי','יאיר','m'],['ברד"ח גולדשטיין','עמיתאי','m'],['מן','עידו','m'],
+  ['בנסון','איתן','m'],['נוריאל','אלה','f'],['כוחן','אוהד','m'],['ליאני','אביגיל','f'],['דיין','רועי','m'],
+  ['צור','רותם','m'],['שפירא','אליה','f'],['דגן','תמר','f'],['מוקד','אייל','m'],['כהן','איילת','f'],
+  ['ארגוב','שירה','f'],['גולדברג','עדינה','f'],
+];
+const seedTrainees = () => SEED.map((x, i) => ({ id: 't' + (i + 1), first: x[1], last: x[0], gender: x[2], active: true }));
+
+/* ═════════ utils ═════════ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const MEM = {};
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('nc2.' + k); if (v != null) return JSON.parse(v); } catch (e) {} return k in MEM ? MEM[k] : d; },
+  set(k, v) { MEM[k] = v; try { localStorage.setItem('nc2.' + k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { delete MEM[k]; try { localStorage.removeItem('nc2.' + k); } catch (e) {} },
+};
+const DAYMS = 864e5;
+const dayStart = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const sameDay = (a, b) => dayStart(a).getTime() === dayStart(b).getTime();
+const weekStart = d => addDays(dayStart(d), -dayStart(d).getDay());
+const pad = n => String(n).padStart(2, '0');
+const hm = v => { const d = new Date(v); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const GEM = n => { const u = ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט'], t = ['', 'י', 'כ', 'ל'], x = n === 15 ? 'טו' : n === 16 ? 'טז' : t[Math.floor(n / 10)] + u[n % 10]; return x.length > 1 ? x.slice(0, -1) + '״' + x.slice(-1) : x + '׳'; };
+const hebDate = d => { try { return GEM(+new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric' }).format(d)) + ' ב' + new Intl.DateTimeFormat('he-u-ca-hebrew', { month: 'long' }).format(d); } catch (e) { return ''; } };
+const hmShort = v => { const d = new Date(Math.round(+new Date(v) / 6e4) * 6e4); return d.getHours() + ':' + pad(d.getMinutes()); };
+/* sunrise / sunset at the mechina (Ben Shemen), NOAA solar equations: accurate to about a minute */
+const SUN_LAT = 31.95389, SUN_LON = 34.925;
+function sunTimes(day, lat, lon) {
+  const r = Math.PI / 180, sin = x => Math.sin(x * r), cos = x => Math.cos(x * r), tan = x => Math.tan(x * r);
+  const base = Date.UTC(day.getFullYear(), day.getMonth(), day.getDate());
+  const solar = utcMin => {
+    const T = ((base + utcMin * 6e4) / 864e5 + 2440587.5 - 2451545) / 36525;
+    const L0 = (280.46646 + T * (36000.76983 + T * 0.0003032)) % 360;
+    const M = 357.52911 + T * (35999.05029 - 0.0001537 * T);
+    const e = 0.016708634 - T * (0.000042037 + 0.0000001267 * T);
+    const C = sin(M) * (1.914602 - T * (0.004817 + 0.000014 * T)) + sin(2 * M) * (0.019993 - 0.000101 * T) + sin(3 * M) * 0.000289;
+    const om = 125.04 - 1934.136 * T, lam = L0 + C - 0.00569 - 0.00478 * sin(om);
+    const eps = 23 + (26 + (21.448 - T * (46.815 + T * (0.00059 - T * 0.001813))) / 60) / 60 + 0.00256 * cos(om);
+    const y = tan(eps / 2) ** 2;
+    return { dec: Math.asin(sin(eps) * sin(lam)) / r, eqt: 4 / r * (y * sin(2 * L0) - 2 * e * sin(M) + 4 * e * y * sin(M) * cos(2 * L0) - 0.5 * y * y * sin(4 * L0) - 1.25 * e * e * sin(2 * M)) };
+  };
+  const at = sign => {
+    let t = 720 - 4 * lon;
+    for (let i = 0; i < 3; i++) {
+      const { dec, eqt } = solar(t);
+      const cosH = cos(90.833) / (cos(lat) * cos(dec)) - tan(lat) * tan(dec);
+      if (cosH < -1 || cosH > 1) return null;
+      t = 720 - 4 * lon - eqt + sign * 4 * Math.acos(cosH) / r;
+    }
+    return new Date(base + t * 6e4);
+  };
+  const rise = at(-1), set = at(1);
+  return rise && set ? { rise, set } : null;
+}
+const rng = (a, b) => `<span dir="ltr">${hm(a)} - ${hm(b)}</span>`;
+const dkey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const wkey = d => dkey(weekStart(d));
+const fmt = (d, o) => new Intl.DateTimeFormat('he-IL', o).format(d);
+const weekday = d => fmt(d, { weekday: 'long' });
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'עכשיו' : m < 60 ? `לפני ${m} דק׳` : `לפני ${Math.round(m / 60)} ש׳`; };
+const fullName = t => (t.first + ' ' + t.last).trim();
+const initials = t => (t.first || '').charAt(0) + (t.last || '').charAt(0);
+const byFirst = (a, b) => a.first.localeCompare(b.first, 'he') || a.last.localeCompare(b.last, 'he');
+const byLast = (a, b) => (a.last || '').localeCompare(b.last || '', 'he') || a.first.localeCompare(b.first, 'he');
+const shuffleRank = ids => { const a = ids.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } const r = {}; a.forEach((id, i) => { r[id] = i; }); return r; };
+const haptic = (ms = 8) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+const rnd = n => { const x = Math.sin(n * 9301 + 49297) * 233280; return x - Math.floor(x); };
+const plural = (n, one, many) => n === 1 ? one : n + ' ' + many;
+const partOfDay = h => h < 5 ? 'לילה' : h < 12 ? 'בוקר' : h < 16 ? 'צהריים' : h < 19 ? 'אחה״צ' : 'ערב';
+const weekRange = ws => `${ws.getDate()}–${fmt(addDays(ws, 6), { day: 'numeric', month: 'short' })}`;
+const FRAMED = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+
+const P = {
+  check: '<path d="M4.5 12.5l5 5L19.5 7"/>',
+  x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/>',
+  more: '<circle cx="6" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
+  cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  users: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M15.5 5.2a3.3 3.3 0 010 6.6M17.5 14.7c2.2.5 3.6 2.3 4 5.3"/>',
+  bot: '<rect x="4" y="7.5" width="16" height="12" rx="4.5"/><path d="M12 7.5V4.5M9.2 13.2h.01M14.8 13.2h.01M9.5 16.5h5"/><circle cx="12" cy="3.6" r="1.1"/>',
+  back: '<path d="M9.5 6l6 6-6 6"/>',
+  chat: '<path d="M4 18.5V6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v8a2.5 2.5 0 01-2.5 2.5H8z"/><path d="M8.5 9h7M8.5 12.5h4.5"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8l1.6 2.3 2.7-.6.6 2.7 2.3 1.6-1.2 2.5 1.2 2.5-2.3 1.6-.6 2.7-2.7-.6L12 21.2l-1.6-2.3-2.7.6-.6-2.7-2.3-1.6L6 12.7 4.8 10.2l2.3-1.6.6-2.7 2.7.6z"/>',
+  bell: '<path d="M6 9.5a6 6 0 0112 0c0 5 2 6.5 2 6.5H4s2-1.5 2-6.5"/><path d="M10 19.5a2.2 2.2 0 004 0"/>',
+  bellOff: '<path d="M8.6 4.4A6 6 0 0118 9.5c0 2.4.5 4 1 5M6.2 6.7A6 6 0 006 9.5c0 5-2 6.5-2 6.5h12M10 19.5a2.2 2.2 0 004 0M3.5 3.5l17 17"/>',
+  square: '<rect x="4" y="4" width="16" height="16" rx="3.5"/>',
+  sqcheck: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.3 12.2l2.6 2.6 4.9-5.2"/>',
+  chevD: '<path d="M6 9.5l6 6 6-6"/>', chevL: '<path d="M14.5 6l-6 6 6 6"/>', chevR: '<path d="M9.5 6l6 6-6 6"/>',
+  arrowR: '<path d="M4.5 12h15M13.5 6l6 6-6 6"/>',
+  refresh: '<path d="M20 11.5a8 8 0 11-2.4-5.7M20 4.5v5h-5"/>',
+  pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  send: '<path d="M20.5 3.5L3.5 10l7 3 3 7z"/><path d="M20.5 3.5l-10 9.5"/>',
+  copy: '<rect x="8.5" y="8.5" width="12" height="12" rx="3"/><path d="M15.5 8.5V6A2.5 2.5 0 0013 3.5H6A2.5 2.5 0 003.5 6v7A2.5 2.5 0 006 15.5h2.5"/>',
+  share: '<path d="M12 15V3.5M7.5 8L12 3.5 16.5 8"/><path d="M5 12v6.5A2 2 0 007 20.5h10a2 2 0 002-2V12"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+  pin: '<path d="M12 21s-6.5-5.4-6.5-11a6.5 6.5 0 0113 0c0 5.6-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  meal: '<path d="M7 3v8M5 3v5.5a2 2 0 002 2 2 2 0 002-2V3M7 10.5V21"/><path d="M17 21V3c-2 1.5-3.2 4-3.2 7.5v3H17"/>',
+  close: '<path d="M7 7l10 10M17 7L7 17"/>',
+  trash: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>',
+  link: '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
+  wa: '<path d="M4 20l1.2-3.8A8.2 8.2 0 1112 20.2a8.3 8.3 0 01-4-1z"/>',
+  note: '<path d="M5.5 3.5h9l4 4v13h-13z"/><path d="M14.5 3.5v4h4M8.5 12h7M8.5 15.5h5"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/>',
+  ext: '<path d="M13.5 4.5h6v6M19.5 4.5l-8 8M18 14v4.5a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 014 18.5v-11A1.5 1.5 0 015.5 6H10"/>',
+  boy: '<g fill="currentColor" stroke="none"><circle cx="12" cy="4.2" r="2.3"/><rect x="8.7" y="7.6" width="6.6" height="7.4" rx="1.6"/><rect x="9.4" y="13" width="2.3" height="8.4" rx="1"/><rect x="12.3" y="13" width="2.3" height="8.4" rx="1"/></g>',
+  girl: '<g fill="currentColor" stroke="none"><circle cx="12" cy="4.2" r="2.3"/><path d="M10.3 7.6h3.4c.6 0 1.1.4 1.3.9l2.4 7.3H6.6L9 8.5c.2-.5.7-.9 1.3-.9z"/><rect x="9.9" y="15" width="1.9" height="6.4" rx=".9"/><rect x="12.2" y="15" width="1.9" height="6.4" rx=".9"/></g>',
+  both: '<g fill="currentColor" stroke="none"><g transform="translate(-2.6 2.6) scale(.8)"><circle cx="12" cy="4.2" r="2.3"/><rect x="8.7" y="7.6" width="6.6" height="7.4" rx="1.6"/><rect x="9.4" y="13" width="2.3" height="8.4" rx="1"/><rect x="12.3" y="13" width="2.3" height="8.4" rx="1"/></g><g transform="translate(7.4 2.6) scale(.8)"><circle cx="12" cy="4.2" r="2.3"/><path d="M10.3 7.6h3.4c.6 0 1.1.4 1.3.9l2.4 7.3H6.6L9 8.5c.2-.5.7-.9 1.3-.9z"/><rect x="9.9" y="15" width="1.9" height="6.4" rx=".9"/><rect x="12.2" y="15" width="1.9" height="6.4" rx=".9"/></g></g>',
+  shuffle: '<path d="M3 7h3.5c2 0 3.2.9 4.3 2.6l2.4 4.8c1.1 1.7 2.3 2.6 4.3 2.6H21M3 17h3.5c1.4 0 2.4-.4 3.2-1.2M14.3 8.2c.8-.8 1.8-1.2 3.2-1.2H21M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+  sortaz: '<path d="M4 6h9M4 12h6M4 18h3M17 5v14M14 16l3 3 3-3"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+};
+const AUD = [['all', 'both', 'כולם'], ['m', 'boy', 'בנים'], ['f', 'girl', 'בנות']];
+const audSeg = (act, cur) => AUD.map(([v, icon, l]) => `<button class="${cur === v ? 'on' : ''}" data-act="${act}" data-v="${v}" aria-label="${l}" title="${l}">${ic(icon, 22)}</button>`).join('');
+const ic = (n, s = 22, w = 1.8) => `<svg class="ic" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ''}</svg>`;
+
+/* ═════════ state ═════════ */
+const S = {
+  demo: FRAMED || /[?&]demo\b/.test(location.search) || location.protocol === 'file:',
+  token: store.get('token', ''),
+  tab: 'today', day: dayStart(new Date()),
+  events: [], eventsDay: null, evLoading: false, evError: '', evErrorCode: '',
+  trainees: store.get('trainees', null) || seedTrainees(),
+  ping: store.get('ping', null),
+  kis: store.get('kis', {}), inApp: false, panel: null, panelSheet: null, adhocDraft: null, calStatus: null,
+  week: null, weekAt: 0, pFilter: 'all', pSort: 'name', pQ: '', hourH: Math.max(44, Math.min(230, +store.get('hourH', 100) || 100)), pinching: false, swiping: false,
+  upcoming: null, log: null, botState: null,
+  compose: { text: '', draft: '', feedback: '', busy: false },
+  refreshing: null, cur: null, pendingRender: false, scrolledFor: '',
+};
+const cfg = () => (S.ping && S.ping.settings) || {};
+const byId = id => S.trainees.find(t => t.id === id);
+const kisSet = when => { const w = S.kis[wkey(new Date(when))] || {}; return new Set([w.m, w.f].filter(Boolean)); };
+
+/* ═════════ demo backend (preview only) ═════════ */
+const DEMO_DAY = [
+  ['07:00', 30, 'התעמלות בוקר', 'מגרש'], ['07:45', 45, 'ארוחת בוקר', 'חדר אוכל'],
+  ['08:30', 90, 'שיעור – ציונות והגות', 'מועדון'], ['10:00', 15, 'הפסקה', ''],
+  ['10:15', 105, 'סדנת מנהיגות', 'כיתה 2'], ['12:00', 60, 'ארוחת צהריים', 'חדר אוכל'],
+  ['13:00', 90, 'התנדבות בקהילה', 'מתנ״ס'], ['14:30', 30, 'הפסקת קפה', ''],
+  ['15:00', 90, 'הכנה לצבא – כושר קרבי', 'מגרש'], ['16:30', 90, 'שיחת מחזור', 'מועדון'],
+  ['19:00', 60, 'ארוחת ערב', 'חדר אוכל'], ['20:30', 90, 'ערב גיבוש', 'מועדון'],
+];
+const DEMO_SHABBAT = [
+  ['09:30', 90, 'שיעור פרשת שבוע', 'מועדון'], ['12:00', 75, 'סעודת שבת', 'חדר אוכל'],
+  ['15:30', 90, 'שיחת מחזור', 'מועדון'], ['17:30', 60, 'סעודה שלישית', 'חדר אוכל'],
+];
+const DEMO_ALLDAY = { 1: 'יום שטח', 5: 'יציאה לשבת בית' };
+const DEMO_QR = (() => {
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><rect width="29" height="29" fill="#fff"/>';
+  const fin = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7" fill="#1c2620"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" fill="#fff"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" fill="#1c2620"/>`;
+  for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) {
+    if ((x < 8 && y < 8) || (x > 20 && y < 8) || (x < 8 && y > 20)) continue;
+    if (rnd(x * 31 + y * 17) > .52) s += `<rect x="${x}" y="${y}" width="1" height="1" fill="#1c2620"/>`;
+  }
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(s + fin(0, 0) + fin(22, 0) + fin(0, 22) + '</svg>');
+})();
+const Demo = {
+  db: null,
+  init() { this.db = store.get('demo', null); if (!this.db || this.db.v !== 4) { this.db = this.seed(); this.save(); } },
+  save() { store.set('demo', this.db); },
+  skip(title) { const t = title.toLowerCase(); return String(this.db.settings.skipWords || '').split(/[,\n]/).map(w => w.trim().toLowerCase()).filter(Boolean).some(w => t.includes(w)); },
+  dayEvents(day) {
+    const list = day.getDay() === 6 ? DEMO_SHABBAT : DEMO_DAY;
+    const out = list.map(([t, dur, title, loc], i) => {
+      const [h, m] = t.split(':').map(Number);
+      const s = new Date(day); s.setHours(h, m, 0, 0);
+      const key = 'demo' + dkey(day).replace(/-/g, '') + i + '_' + s.getTime();
+      const auto = !this.skip(title);
+      const fl = this.db.flags;
+      const ov = key in fl.requires ? fl.requires[key] : null;
+      return { key, title, start: s.toISOString(), end: new Date(s.getTime() + dur * 60000).toISOString(), location: loc, auto, override: ov, requires: ov === null ? auto : ov, muted: !!fl.muted[key], alertMin: (fl.alert || {})[key] || null };
+    });
+    if (DEMO_ALLDAY[day.getDay()]) out.unshift({ key: 'demoall' + dkey(day), title: DEMO_ALLDAY[day.getDay()], start: day.toISOString(), end: addDays(day, 1).toISOString(), location: '', allDay: true, auto: false, override: null, requires: false, muted: true });
+    return out;
+  },
+  record(ev, audience, marks, key) {
+    const w = this.db.kis[wkey(new Date(ev.start))] || {};
+    const kis = new Set([w.m, w.f].filter(Boolean));
+    marks = { ...marks };
+    for (const id of Object.keys(marks)) if (marks[id].s === 'k' && !kis.has(id)) delete marks[id];
+    kis.forEach(id => { marks[id] = { s: 'k' }; });
+    const inAud = t => t.active && (audience === 'all' || t.gender === audience);
+    const exp = this.db.trainees.filter(t => inAud(t) && !kis.has(t.id));
+    const c = { p: 0, a: 0, l: 0, e: 0, u: 0, k: this.db.trainees.filter(t => inAud(t) && kis.has(t.id)).length, total: exp.length };
+    exp.forEach(t => { const m = marks[t.id]; c[m && ['p', 'a', 'l', 'e'].includes(m.s) ? m.s : 'u']++; });
+    const r = { title: ev.title || 'נוכחות', start: ev.start, end: ev.end || ev.start, audience, marks, counts: c, updated: dkey(new Date()) + ' ' + hm(new Date()) };
+    if (String(key).startsWith('adhoc_')) r.adhoc = true;
+    return r;
+  },
+  seed() {
+    const wk = wkey(new Date());
+    this.db = { v: 4, trainees: seedTrainees(), att: {}, flags: { requires: {}, muted: {} }, log: [], kis: { [wk]: { m: 't8', f: 't19' } },
+      settings: { icalUrl: 'https://calendar.google.com/calendar/ical/demo/basic.ics', calName: 'לו״ז מכינה (הדגמה)', gaUrl: 'https://api.green-api.com', gaId: '', hasBot: false, groupId: '', groupName: '', alertsOn: true, alertMin: 5, alertTemplate: DEF_TEMPLATE, skipWords: DEF_SKIP, signature: '' },
+      qrPolls: 0 };
+    const now = Date.now();
+    for (let i = 6; i >= 0; i--) {
+      this.dayEvents(addDays(dayStart(new Date()), -i)).forEach((ev, j) => {
+        if (!ev.requires || new Date(ev.end).getTime() > now) return;
+        const marks = {};
+        this.db.trainees.forEach((t, k) => {
+          const r = rnd(i * 131 + j * 17 + k * 3);
+          const s = r < .045 ? 'a' : r < .085 ? 'l' : r < .1 ? 'e' : 'p';
+          marks[t.id] = s === 'e' ? { s, n: 'בתורנות' } : { s };
+        });
+        this.db.att[ev.key] = this.record(ev, 'all', marks, ev.key);
+      });
+    }
+    return this.db;
+  },
+  async call(a, d = {}) {
+    await sleep(140 + Math.random() * 160);
+    const db = this.db;
+    const pub = () => ({ ...db.settings });
+    const err = (m, code = 'bad') => Object.assign(new Error(m), { code });
+    switch (a) {
+      case 'status': return { needsSetup: false, version: VERSION };
+      case 'ping': return { version: VERSION, demo: true, settings: pub(), ai: true, health: db.settings.hasBot ? { lastTick: Date.now() - 40000, on: db.settings.alertsOn, reason: db.settings.alertsOn ? '' : 'off' } : null, tickUrlPath: '/api?tick=demo' };
+      case 'saveSettings': {
+        const p = d.patch || {}; let check;
+        if ('icalUrl' in p) { if (!/^(https?|webcals?):\/\/.+/.test(p.icalUrl)) throw err('הקישור לא תקין', 'ical'); db.settings.icalUrl = p.icalUrl; db.settings.calName = 'לו״ז מכינה (הדגמה)'; check = { events: 214, upcoming: 236 }; }
+        ['skipWords', 'signature', 'alertTemplate'].forEach(k => { if (k in p) db.settings[k] = String(p[k]); });
+        if ('alertsOn' in p) db.settings.alertsOn = !!p.alertsOn;
+        if ('alertMin' in p) db.settings.alertMin = Number(p.alertMin);
+        this.save(); return { settings: pub(), check };
+      }
+      case 'events': {
+        const from = new Date(d.from), to = new Date(d.to), out = [];
+        for (let t = dayStart(from); t < to; t = addDays(t, 1)) out.push(...this.dayEvents(t));
+        Object.entries(db.att).forEach(([key, r]) => { if (r.adhoc && new Date(r.start) >= from && new Date(r.start) < to) out.push({ key, title: r.title, start: r.start, end: r.end, location: '', auto: true, override: null, requires: true, muted: true, adhoc: true }); });
+        return out.filter(e => new Date(e.end) > from && new Date(e.start) < to).sort((x, y) => x.start < y.start ? -1 : 1).map(e => {
+          const r = db.att[e.key];
+          return { ...e, att: r ? { counts: r.counts, updated: r.updated, audience: r.audience, absent: Object.entries(r.marks).filter(([, m]) => m.s === 'a').map(([id]) => id) } : null };
+        });
+      }
+      case 'attendance': return db.att[d.key] ? { key: d.key, ...db.att[d.key] } : null;
+      case 'saveAttendance': { const r = this.record(d.event, d.audience, d.marks, d.key); db.att[d.key] = r; this.save(); return { counts: r.counts, updated: r.updated }; }
+      case 'deleteAdhoc': delete db.att[d.key]; this.save(); return true;
+      case 'calStatus': return { ok: true, name: 'לו״ז מכינה (הדגמה)', events: 214, upcoming: 236, fetchedAt: Date.now() - 50000 };
+      case 'range': return Object.entries(db.att).filter(([, r]) => r.start >= d.from && r.start < d.to).map(([key, r]) => ({ key, ...r }));
+      case 'trainees': return db.trainees;
+      case 'saveTrainees': db.trainees = d.list; this.save(); return db.trainees;
+      case 'kisufim': return db.kis;
+      case 'setKisufim': {
+        const cur = db.kis[d.week] || {};
+        const next = { m: 'm' in d ? (d.m || null) : cur.m || null, f: 'f' in d ? (d.f || null) : cur.f || null };
+        if (!next.m && !next.f) delete db.kis[d.week]; else db.kis[d.week] = next;
+        this.save(); return db.kis;
+      }
+      case 'setFlag': {
+        db.flags.alert = db.flags.alert || {};
+        const map = d.field === 'muted' ? db.flags.muted : d.field === 'alert' ? db.flags.alert : db.flags.requires;
+        if (d.value === null || (d.field === 'muted' && !d.value)) delete map[d.key]; else map[d.key] = d.field === 'alert' ? +d.value : !!d.value;
+        this.save(); return true;
+      }
+      case 'botSave': {
+        const id = String(d.gaId || '').replace(/\D/g, '') || ((String(d.paste || '').match(/waInstance(\d+)/) || [])[1]);
+        if (!id) throw err('חסרים idInstance או apiTokenInstance');
+        db.settings.gaId = id; db.settings.hasBot = true; db.qrPolls = 0; this.save();
+        return { state: 'notAuthorized', settings: pub() };
+      }
+      case 'botQr': db.qrPolls++; return db.qrPolls > 3 ? { type: 'alreadyLogged', state: 'authorized' } : { type: 'qrCode', demoSvg: DEMO_QR, state: 'notAuthorized' };
+      case 'botState': return { state: db.settings.hasBot ? 'authorized' : 'notSet' };
+      case 'groups': return [{ id: 'demo-1@g.us', name: 'חניכי המכינה' }, { id: 'demo-2@g.us', name: 'צוות המכינה' }];
+      case 'botGroup': db.settings.groupId = d.id; db.settings.groupName = d.name; this.save(); return pub();
+      case 'botDisconnect': Object.assign(db.settings, { gaId: '', hasBot: false, groupId: '', groupName: '' }); this.save(); return pub();
+      case 'send': case 'testBot':
+        db.log.unshift({ time: new Date().toISOString(), kind: a === 'testBot' ? 'בדיקה' : (d.kind || 'ידני'), text: d.text || 'בדיקה: הבוט של אפליקציית הנוכחות מחובר לקבוצה', result: 'הדגמה – לא נשלח באמת' });
+        this.save(); return { id: 'demo' };
+      case 'draft': {
+        const ins = String(d.instruction || '').trim();
+        const tail = '\n\n(הדגמה – באפליקציה עצמה הנוסח נכתב לפי הלו״ז והנוכחות)';
+        if (d.previous) return { text: d.previous.replace(/\n\n\(הדגמה[\s\S]*$/, '') + (d.feedback ? ` (${d.feedback})` : '') + tail };
+        return { text: `חבר׳ה, ${ins}${/[.!?]$/.test(ins) ? '' : '.'} תודה!${tail}` };
+      }
+      case 'log': return db.log.slice(0, d.limit || 20);
+      case 'changePw': return { token: 'demo' };
+    }
+    throw err('פעולה לא מוכרת');
+  },
+};
+
+/* ═════════ API ═════════ */
+const fail = (code, msg) => Object.assign(new Error(msg), { code });
+const API = {
+  async call(action, data = {}) {
+    if (S.demo) return Demo.call(action, data);
+    let res;
+    try { res = await fetch('/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action, token: S.token, ...data }) }); }
+    catch (e) { throw fail('net', 'אין חיבור לאינטרנט'); }
+    if (res.status === 404) throw fail('noserver', 'השרת לא נמצא');
+    let j;
+    try { j = await res.json(); } catch (e) { throw fail('noserver', 'השרת לא עונה כמו שצריך'); }
+    if (!j.ok) {
+      if (j.code === 'auth' && !['login', 'setup'].includes(action)) logout(true);
+      throw fail(j.code, j.error || 'שגיאה');
+    }
+    return j.data;
+  },
+};
+
+/* ═════════ UI primitives ═════════ */
+let toastT;
+function toast(msg, type = '') {
+  const t = $('#toast');
+  t.textContent = msg; t.className = 'toast show ' + type;
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), type === 'err' ? 4200 : 2400);
+}
+/* the browser bar takes the colour at the top of the page: paper, dimmed once per open sheet/dialog */
+let dimLayers = 0;
+function syncTopColor() {
+  let c = [245, 240, 229];
+  for (let i = 0; i < dimLayers; i++) c = c.map((v, k) => Math.round(v * .68 + [28, 30, 20][k] * .32));
+  const hex = '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', hex));
+}
+const dim = d => { dimLayers = Math.max(0, dimLayers + d); syncTopColor(); };
+const STACK = [];
+function openSheet(inner, { full = false, onClose } = {}) {
+  const w = document.createElement('div');
+  w.className = 'sheet-wrap';
+  w.style.zIndex = 50 + STACK.length * 2;
+  w.innerHTML = `<div class="scrim"></div><section class="sheet ${full ? 'full' : ''}" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"><i></i></div>${inner}</section>`;
+  document.body.appendChild(w);
+  document.documentElement.classList.add('locked');
+  const el = $('.sheet', w);
+  const api = {
+    el, closed: false,
+    close() {
+      if (api.closed) return; api.closed = true;
+      w.classList.remove('open'); el.style.transform = '';
+      const i = STACK.indexOf(api); if (i >= 0) STACK.splice(i, 1);
+      if (!STACK.length) document.documentElement.classList.remove('locked');
+      dim(-1);
+      setTimeout(() => w.remove(), 460);
+      if (onClose) onClose();
+    },
+  };
+  STACK.push(api); dim(1);
+  $('.scrim', w).addEventListener('click', api.close);
+  const g = $('.grab', el); let y0 = null, dy = 0;
+  g.addEventListener('pointerdown', e => { y0 = e.clientY; dy = 0; el.style.transition = 'none'; g.setPointerCapture(e.pointerId); });
+  g.addEventListener('pointermove', e => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); el.style.transform = `translateY(${dy}px)`; });
+  const end = () => { if (y0 == null) return; y0 = null; el.style.transition = ''; if (dy > 110) api.close(); else el.style.transform = ''; };
+  g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+  el.querySelectorAll('.sh-body').forEach(scrollEdges);
+  requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add('open')));
+  setTimeout(() => el.focus({ preventScroll: true }), 60);
+  return api;
+}
+const topSheet = () => STACK[STACK.length - 1];
+function scrollEdges(body) {
+  const top = document.createElement('div'); top.className = 'edge top'; body.before(top);
+  let bot = null;
+  if (body.nextElementSibling && body.nextElementSibling.classList.contains('sh-foot')) { bot = document.createElement('div'); bot.className = 'edge bot'; body.after(bot); }
+  let raf = 0;
+  const upd = () => {
+    raf = 0;
+    const y = body.scrollTop, left = body.scrollHeight - body.clientHeight - y;
+    top.style.opacity = Math.max(0, Math.min(1, y / 36)).toFixed(3);
+    if (bot) bot.style.opacity = Math.max(0, Math.min(1, left / 24)).toFixed(3);
+  };
+  const req = () => { if (!raf) raf = requestAnimationFrame(upd); };
+  body.addEventListener('scroll', req, { passive: true });
+  new MutationObserver(req).observe(body, { childList: true, subtree: true });
+  if (window.ResizeObserver) new ResizeObserver(req).observe(body);
+  req();
+}
+function confirmBox({ title, text = '', ok = 'אישור', cancel = 'ביטול', danger = false }) {
+  return new Promise(res => {
+    const w = document.createElement('div');
+    w.className = 'dlg-wrap';
+    w.innerHTML = `<div class="scrim"></div><div class="dlg" role="alertdialog" aria-modal="true"><h3>${esc(title)}</h3>${text ? `<div class="dlg-text">${esc(text)}</div>` : '<div style="height:10px"></div>'}<div class="dlg-btns"><button class="btn" data-r="0">${esc(cancel)}</button><button class="btn ${danger ? 'danger' : 'primary'}" data-r="1">${esc(ok)}</button></div></div>`;
+    document.body.appendChild(w);
+    requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add('open'))); dim(1);
+    const done = v => { w.classList.remove('open'); dim(-1); setTimeout(() => w.remove(), 300); res(v); };
+    w.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) done(b.dataset.r === '1'); else if (e.target.classList.contains('scrim')) done(false); });
+  });
+}
+function openPicker(title, items, current, onPick) {
+  const sh = openSheet(`<div class="sh-head"><div class="t"><h2>${esc(title)}</h2></div><button class="xbtn" data-act="close" aria-label="סגור">${ic('close', 18)}</button></div>
+    <div class="sh-body">${items.length ? items.map((it, i) => `<button class="pick ${it.id === current ? 'on' : ''}" data-i="${i}"><span style="flex:1">${esc(it.name)}</span>${it.id === current ? ic('check', 18, 2.2) : ''}</button>`).join('') : '<div class="empty">לא נמצאו פריטים</div>'}</div>`);
+  sh.el.addEventListener('click', e => { const b = e.target.closest('.pick'); if (!b) return; sh.close(); onPick(items[+b.dataset.i]); });
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {
+    const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;top:0';
+    document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) {} ta.remove(); return ok;
+  }
+}
+async function shareText(t) {
+  if (navigator.share && !FRAMED) { try { await navigator.share({ text: t }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = 'https://wa.me/?text=' + encodeURIComponent(t); a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+}
+const isEditing = () => { const a = document.activeElement; return a && a.closest && a.closest('#view,#panelBody') && /^(INPUT|TEXTAREA)$/.test(a.tagName); };
+function withBusy(btn, fn) {
+  return async (...args) => {
+    if (btn) { btn.disabled = true; btn.dataset.l = btn.innerHTML; btn.innerHTML = 'רגע…'; }
+    try { return await fn(...args); } finally { if (btn && btn.isConnected) { btn.disabled = false; btn.innerHTML = btn.dataset.l; } }
+  };
+}
+
+/* ═════════ gate ═════════ */
+function logout(expired) {
+  S.token = ''; store.del('token');
+  STACK.slice().forEach(s => s.close());
+  if (expired) toast('צריך להתחבר מחדש', 'err');
+  showGate();
+}
+async function showGate() {
+  S.inApp = false; $('#bottombar').hidden = true;
+  $('#view').innerHTML = `<div class="gate page"><div class="logo">${ic('sqcheck', 32, 2)}</div><h1 class="wordmark">צאשי</h1><p>טוען…</p></div>`;
+  let st;
+  try { st = await API.call('status'); }
+  catch (e) {
+    $('#view').innerHTML = `<div class="gate page"><div class="logo">${ic('sqcheck', 32, 2)}</div><h1>השרת לא עונה</h1>
+      <p>${e.code === 'net' ? 'אין חיבור לאינטרנט.' : 'נראה שהפונקציות של Netlify לא עלו. צריך להעלות את כל התיקייה, כולל <code>netlify</code> ו-<code>package.json</code> (ראה README).'}</p>
+      <button class="btn primary block" data-act="gate-retry">נסה שוב</button>
+      <button class="btn block" data-act="gate-demo" style="margin-top:10px">פתח במצב הדגמה</button></div>`;
+    return;
+  }
+  const setup = st.needsSetup;
+  $('#view').innerHTML = `<form class="gate page" id="gateForm" autocomplete="on">
+    <div class="logo">${ic(setup ? 'sqcheck' : 'lock', 32, 2)}</div>
+    <h1 class="${setup ? '' : 'wordmark'}">${setup ? 'ברוך הבא' : 'צאשי'}</h1>
+    <p>${setup ? 'בחר סיסמה לאפליקציה. איתה מתחברים מכל טלפון, כך שרק הצוות רואה את הנתונים.' : 'הזן את הסיסמה של האפליקציה'}</p>
+    <input type="text" name="username" value="mechina" autocomplete="username" hidden>
+    <label class="field"><span>סיסמה</span><input type="password" id="g1" autocomplete="${setup ? 'new-password' : 'current-password'}" required minlength="6" enterkeyhint="${setup ? 'next' : 'go'}"></label>
+    ${setup ? '<label class="field"><span>שוב, לאימות</span><input type="password" id="g2" autocomplete="new-password" required minlength="6" enterkeyhint="go"></label>' : ''}
+    <div class="msg" id="gMsg"></div>
+    <button class="btn primary block" type="submit" style="margin-top:6px">${setup ? 'יצירת סיסמה' : 'כניסה'}</button>
+  </form>`;
+  $('#gateForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const p1 = $('#g1').value, p2 = setup ? $('#g2').value : p1, msg = $('#gMsg');
+    if (p1.length < 6) { msg.textContent = 'לפחות 6 תווים'; return; }
+    if (p1 !== p2) { msg.textContent = 'הסיסמאות לא זהות'; return; }
+    const b = $('#gateForm button[type=submit]'); b.disabled = true; msg.textContent = '';
+    try {
+      const r = await API.call(setup ? 'setup' : 'login', { pw: p1 });
+      S.token = r.token; store.set('token', r.token);
+      enterApp();
+    } catch (err) { msg.textContent = err.message; b.disabled = false; }
+  });
+  setTimeout(() => { const i = $('#g1'); if (i) i.focus(); }, 300);
+}
+function enterApp() {
+  S.inApp = true;
+  S.tab = 'today';
+  $('#bottombar').hidden = false;
+  render(true);
+  refreshAll();
+}
+
+/* ═════════ panels (bottom sheets sized to their content) ═════════ */
+const PANELS = { people: () => panelPeople(), bot: () => panelBot(), settings: () => panelSettings() };
+function openPanel(name) {
+  if (S.panel === name && S.panelSheet) return;
+  const hadPanel = !!S.panelSheet;
+  STACK.slice().forEach(x => { x._fromPop = true; x.close(); });
+  S.panel = name;
+  const sh = openSheet(`<div class="sh-head" id="panelHead"></div><div class="sh-body panel" id="panelBody"></div>`, {
+    onClose: () => {
+      if (S.panelSheet === sh) { S.panel = null; S.panelSheet = null; }
+      if (!sh._fromPop) { try { if (history.state && history.state.panel) history.back(); } catch (e) {} }
+    },
+  });
+  S.panelSheet = sh;
+  try { if (hadPanel) history.replaceState({ panel: name }, ''); else history.pushState({ panel: name }, ''); } catch (e) {}
+  renderPanel();
+  if (name === 'people') loadWeek();
+  if (name === 'bot') loadBot();
+  if (name === 'settings') loadCalStatus(false);
+}
+function renderPanel() {
+  if (!S.panel || !S.panelSheet || S.panelSheet.closed) return;
+  const body = $('#panelBody'), head = $('#panelHead');
+  if (!body || !head) return;
+  const a = document.activeElement;
+  if (a && body.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName)) { S.pendingRender = true; return; }
+  const { title, sub, extra = '', html } = PANELS[S.panel]();
+  head.innerHTML = `<div class="t"><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ''}</div>${extra}<button class="xbtn" data-act="close" aria-label="סגירה">${ic('close', 18)}</button>`;
+  const y = body.scrollTop;
+  body.innerHTML = html;
+  body.scrollTop = y;
+}
+window.addEventListener('popstate', () => {
+  const t = topSheet();
+  if (t) { t._fromPop = true; t.close(); }
+});
+function render(force) {
+  if (!force && isEditing()) { S.pendingRender = true; return; }
+  if (!force && (S.sliding || S.pinching)) { S.pendingRender = true; return; }
+  S.pendingRender = false;
+  $('#view').innerHTML = `<div class="${force ? 'page' : ''}">${viewToday()}</div>`;
+  S.popDay = 0;
+  if (S.allAnim) { const a = S.allAnim; S.allAnim = null; animateAllRow(a); }
+  if (S.slide) startSlide();
+  afterTodayRender();
+  renderPanel();
+}
+document.addEventListener('focusout', () => setTimeout(() => { if (S.pendingRender && !isEditing()) render(); }, 120));
+
+/* pull to refresh – replaces the refresh button */
+(() => {
+  const el = $('#ptr'); el.innerHTML = ic('refresh', 20, 2);
+  let y0 = null, d = 0, active = false;
+  document.addEventListener('touchstart', e => {
+    y0 = null;
+    if (e.touches.length > 1 || STACK.length || window.scrollY > 0 || !S.inApp || e.target.closest('#bottombar,.caps,input,textarea')) return;
+    y0 = e.touches[0].clientY; d = 0; active = false;
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (y0 == null) return;
+    if (e.touches.length > 1 || S.swiping) { y0 = null; el.style.opacity = 0; el.classList.remove('vis'); return; }
+    d = e.touches[0].clientY - y0;
+    if (d > 8 && window.scrollY <= 0) {
+      active = true;
+      const p = Math.min(d * .45, 90);
+      el.classList.remove('back'); el.classList.add('vis');
+      el.style.opacity = Math.min(1, p / 50);
+      el.style.transform = `translateY(${p - 44}px) rotate(${-p * 4}deg)`;
+    }
+  }, { passive: true });
+  document.addEventListener('touchend', async () => {
+    if (y0 == null) return; y0 = null;
+    if (!active) return; active = false;
+    el.classList.add('back');
+    if (d * .45 >= 60) {
+      el.style.transform = 'translateY(16px)'; el.classList.add('spin'); haptic(10);
+      await refreshAll();
+      await sleep(250);
+    }
+    el.classList.remove('spin'); el.style.opacity = 0; el.style.transform = 'translateY(-50px)';
+    setTimeout(() => { if (el.style.opacity === '0') el.classList.remove('vis'); }, 400);
+  });
+})();
+
+/* pinch on the timeline changes the space between hours, like iPhone Calendar. The page itself never zooms. */
+['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+(() => {
+  const view = $('#view'), HMIN = 44, HMAX = 230;
+  const span = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY) || 1;
+  const mid = e => (e.touches[0].clientY + e.touches[1].clientY) / 2;
+  let P = null;
+  view.addEventListener('touchstart', e => {
+    if (e.touches.length !== 2 || STACK.length || S.sliding) return;
+    const tl = $('#tl'); if (!tl) return;
+    const r = tl.getBoundingClientRect(), m = mid(e);
+    P = { tl, d0: span(e), H0: S.hourH, top: r.top + window.scrollY, anchor: (m - r.top) / S.hourH };
+    S.pinching = true; tl.classList.add('pinching');
+  }, { passive: true });
+  view.addEventListener('touchmove', e => {
+    if (!P || e.touches.length !== 2) return;
+    e.preventDefault();
+    const H = Math.max(HMIN, Math.min(HMAX, P.H0 * span(e) / P.d0));
+    S.hourH = H;
+    P.tl.style.setProperty('--H', H.toFixed(2) + 'px');
+    P.tl.classList.toggle('tight', H < 64);
+    window.scrollTo(0, P.top + P.anchor * H - mid(e)); // the hour under the fingers stays under the fingers
+  }, { passive: false });
+  const end = e => {
+    if (!P || e.touches.length >= 2) return;
+    P.tl.classList.remove('pinching'); P = null; S.pinching = false;
+    S.hourH = Math.round(S.hourH); store.set('hourH', S.hourH);
+    const y = window.scrollY; render(); window.scrollTo(0, y); // redraw so each slot shows what fits its new size
+  };
+  view.addEventListener('touchend', end); view.addEventListener('touchcancel', end);
+})();
+
+/* swipe sideways between the days of this week, like iPhone Calendar: the next day follows the finger in */
+(() => {
+  const view = $('#view'), EASE = 'cubic-bezier(.32,.72,0,1)';
+  let G = null;
+  const dayBody = day => { // the neighbour's page, drawn from the week cache
+    const keep = { day: S.day, events: S.events, eventsDay: S.eventsDay, evLoading: S.evLoading, evError: S.evError, evErrorCode: S.evErrorCode, popDay: S.popDay };
+    const cached = store.get('ev:' + dkey(day), null);
+    Object.assign(S, { day, events: cached || [], eventsDay: day.getTime(), evLoading: !cached, evError: '', evErrorCode: '', popDay: 0 });
+    let html; try { html = viewToday(); } finally { Object.assign(S, keep); }
+    const t = document.createElement('template'); t.innerHTML = html;
+    const el = t.content.querySelector('.dayin'), tl = el.querySelector('.tl');
+    el.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+    return { el, sh: tl ? +tl.dataset.sh : NaN };
+  };
+  const reset = g => {
+    g.cur.getAnimations().forEach(a => a.cancel()); g.cur.style.transform = '';
+    if (g.all) { g.all.getAnimations().forEach(a => a.cancel()); g.all.style.transform = ''; g.all.style.opacity = ''; }
+    if (g.nb) g.nb.remove();
+    g.box.style.minHeight = '';
+  };
+  view.addEventListener('touchstart', e => {
+    if (G && G.axis === 'h') return;
+    G = null;
+    if (e.touches.length !== 1 || STACK.length || S.sliding || S.pinching || !e.target.closest('#days')) return;
+    const box = $('#days'), cur = box && box.querySelector('.dayin');
+    if (!cur) return;
+    const t = e.touches[0];
+    G = { x0: t.clientX, y0: t.clientY, axis: '', box, cur, all: $('.cal-head .allrow'), W: box.offsetWidth, dx: 0, dir: 0, lastX: t.clientX, lastT: performance.now(), v: 0 };
+  }, { passive: true });
+  view.addEventListener('touchmove', e => {
+    if (!G) return;
+    if (e.touches.length !== 1) { if (G.axis === 'h') { reset(G); S.swiping = false; } G = null; return; }
+    const t = e.touches[0], dx = t.clientX - G.x0, dy = t.clientY - G.y0, now = performance.now();
+    if (!G.axis) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      G.axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'h' : 'v';
+      if (G.axis === 'v') { G = null; return; }
+      S.swiping = true;
+    }
+    e.preventDefault();
+    G.v = (t.clientX - G.lastX) / Math.max(1, now - G.lastT); G.lastX = t.clientX; G.lastT = now;
+    const dir = dx >= 0 ? 1 : -1; // RTL: later days sit to the left, so a finger moving right brings the next day in
+    if (dir !== G.dir) {
+      if (G.nb) G.nb.remove();
+      const nbDay = addDays(S.day, dir);
+      G.dir = dir; G.nb = null; G.nbDay = null; G.off = 0;
+      if (wkey(nbDay) === wkey(S.day)) {
+        const { el, sh } = dayBody(nbDay), cur = $('#tl'), curSh = cur ? +cur.dataset.sh : NaN;
+        el.classList.add('ghost');
+        el.style.transform = `translateX(${-dir * G.W * 2}px)`;
+        G.box.appendChild(el);
+        const nbTl = el.querySelector('.tl'); // line the same hours up
+        G.off = isNaN(sh) || isNaN(curSh) || !nbTl ? 0 : cur.offsetTop - nbTl.offsetTop + (sh - curSh) * S.hourH;
+        G.box.style.minHeight = Math.max(G.cur.offsetHeight, el.offsetHeight + G.off) + 'px';
+        G.nb = el; G.nbDay = nbDay;
+      }
+    }
+    const x = G.nb ? dx : dx * 0.22; // rubber band at the ends of the week
+    G.dx = x;
+    G.cur.style.transform = `translateX(${x}px)`;
+    if (G.all) { G.all.style.transform = `translateX(${x}px)`; G.all.style.opacity = G.nb ? Math.max(0, 1 - Math.abs(x) / (G.W * .5)).toFixed(3) : ''; }
+    if (G.nb) G.nb.style.transform = `translate(${x - dir * G.W}px, ${G.off}px)`;
+  }, { passive: false });
+  const end = () => {
+    if (!G) return;
+    const g = G; G = null;
+    if (g.axis !== 'h') return;
+    const go = g.nb && Math.sign(g.dx) === g.dir && (Math.abs(g.dx) > g.W * 0.28 || g.v * g.dir > 0.45);
+    const move = (el, to, ms) => el.animate([{ transform: el.style.transform || 'none' }, { transform: to }], { duration: ms, easing: EASE, fill: 'forwards' }).finished.catch(() => {});
+    if (go) {
+      S.sliding = true;
+      const ms = Math.max(180, Math.min(320, (g.W - Math.abs(g.dx)) / 1.4));
+      move(g.cur, `translateX(${g.dir * g.W}px)`, ms);
+      if (g.all) g.all.animate([{ opacity: g.all.style.opacity || 1 }, { opacity: 0 }], { duration: ms * .6, fill: 'forwards' });
+      move(g.nb, `translate(0px, ${g.off}px)`, ms).then(() => {
+        S.sliding = false; S.swiping = false;
+        const y = window.scrollY - g.off;
+        S.allAnim = { oldH: ($('.cal-head .allwrap') || {}).offsetHeight || 0, clone: null };
+        S.day = g.nbDay; S.scrolledFor = dkey(g.nbDay); S.popDay = g.nbDay.getTime();
+        haptic(5);
+        loadEvents(); // draws the new day right away from the week cache, then refreshes it
+        window.scrollTo(0, Math.max(0, y));
+      });
+    } else {
+      S.swiping = false;
+      move(g.cur, 'translateX(0px)', 240).then(() => reset(g));
+      if (g.all) move(g.all, 'translateX(0px)', 240), g.all.animate([{ opacity: g.all.style.opacity || 1 }, { opacity: 1 }], { duration: 240, fill: 'forwards' });
+      if (g.nb) move(g.nb, `translate(${-g.dir * g.W}px, ${g.off}px)`, 240);
+    }
+  };
+  view.addEventListener('touchend', end); view.addEventListener('touchcancel', end);
+})();
+
+/* ═════════ data ═════════ */
+async function loadEvents(quiet) {
+  const day = S.day;
+  if (S.eventsDay !== day.getTime()) { S.events = store.get('ev:' + dkey(day), []); S.eventsDay = day.getTime(); }
+  S.evLoading = !S.events.length; S.evError = ''; S.evErrorCode = '';
+  if (!quiet) render();
+  try {
+    const evs = await API.call('events', { from: day.toISOString(), to: addDays(day, 1).toISOString() });
+    if (S.day.getTime() !== day.getTime()) return;
+    S.events = evs; store.set('ev:' + dkey(day), evs);
+  } catch (e) { if (e.code === 'auth') return; S.evError = e.message; S.evErrorCode = e.code || ''; if (e.code === 'noical') S.events = S.events.filter(x => x.adhoc); }
+  S.evLoading = false;
+  render();
+}
+function refreshAll() {
+  if (S.refreshing) return S.refreshing;
+  S.refreshing = (async () => {
+    flushPending();
+    const res = await Promise.allSettled([
+      loadEvents(true),
+      prefetchWeek().catch(() => {}),
+      API.call('ping').then(p => { S.ping = p; store.set('ping', p); }),
+      API.call('trainees').then(t => { if (Array.isArray(t) && t.length) { S.trainees = t; store.set('trainees', t); } }),
+      API.call('kisufim').then(k => { S.kis = k || {}; store.set('kis', S.kis); }),
+    ]);
+    S.weekAt = 0;
+    const bad = res.find(r => r.status === 'rejected' && r.reason && r.reason.code === 'noserver');
+    if (bad) toast(bad.reason.message, 'err');
+    if (!S.token && !S.demo) return;
+    if (S.panel === 'bot') await loadBot(); else if (S.panel === 'people') await loadWeek(); else render();
+  })();
+  S.refreshing.finally(() => { S.refreshing = null; });
+  return S.refreshing;
+}
+/* the whole week in one call, so switching days shows content right away */
+async function prefetchWeek() {
+  const ws = weekStart(new Date()), we = addDays(ws, 7);
+  const evs = await API.call('events', { from: ws.toISOString(), to: we.toISOString() });
+  for (let d = ws; d < we; d = addDays(d, 1)) {
+    if (d.getTime() === S.day.getTime()) continue;
+    const e1 = addDays(d, 1);
+    store.set('ev:' + dkey(d), evs.filter(e => new Date(e.start) < e1 && new Date(e.end) > d));
+  }
+}
+async function loadWeek() {
+  if (Date.now() - S.weekAt < 120000 && S.week) return render();
+  S.weekAt = Date.now();
+  const to = addDays(dayStart(new Date()), 1), from = addDays(to, -7);
+  try { S.week = await API.call('range', { from: from.toISOString(), to: to.toISOString() }); } catch (e) { S.week = S.week || []; }
+  renderPanel();
+}
+async function loadCalStatus(force) {
+  try { S.calStatus = await API.call('calStatus', { force }); } catch (e) { S.calStatus = { ok: false, error: e.message, fetchedAt: Date.now() }; }
+  renderPanel();
+}
+async function loadBot() {
+  renderPanel();
+  const now = new Date();
+  await Promise.allSettled([
+    API.call('ping').then(p => { S.ping = p; store.set('ping', p); }),
+    cfg().icalUrl ? API.call('events', { from: now.toISOString(), to: new Date(now.getTime() + 24 * 36e5).toISOString() }).then(e => { S.upcoming = e.filter(x => !x.allDay && !x.adhoc); }).catch(e => { S.upcoming = { error: e.message }; }) : null,
+    API.call('log', { limit: 15 }).then(l => { S.log = l; }).catch(() => { S.log = S.log || []; }),
+    API.call('botState').then(b => { S.botState = b.state; }).catch(e => { S.botState = 'error:' + e.message; }),
+  ]);
+  renderPanel();
+}
+
+/* ═════════ TODAY ═════════ */
+function evClass(e, now) {
+  const s = +new Date(e.start), en = +new Date(e.end), k = e.att && e.att.counts;
+  if (!e.requires) return 'c-skip';
+  if (s <= now && now < en && !e.adhoc) return 'c-now';
+  if (k) return k.a ? 'c-bad' : 'c-ok';
+  if (en <= now) return 'c-late';
+  return '';
+}
+const ALERT_OPTS = [5, 3, 1];
+const minTxt = m => m === 1 ? 'דקה' : m + ' דקות';
+const alertSeg = (act, cur, extra = '') => `<div class="seg aseg">${ALERT_OPTS.map(m => `<button class="${cur === m ? 'on' : ''}" data-act="${act}" data-v="${m}"${extra}>${m === 1 ? 'דקה' : m + ' דק׳'}</button>`).join('')}</div>`;
+const alertMinOf = e => e.alertMin || +cfg().alertMin || 5;
+const hasAlert = (e, now = Date.now()) => !!cfg().alertsOn && e.requires && !e.muted && !e.adhoc && !e.allDay && +new Date(e.start) > now;
+function evSub(e, now) {
+  const s = +new Date(e.start), en = +new Date(e.end), k = e.att && e.att.counts;
+  const c = cfg(), min = alertMinOf(e);
+  if (k) return `הגיעו ${k.p + k.l} מתוך ${k.total}${k.a ? ` · ${k.a} חסרים` : k.u ? ` · ${k.u} לא סומנו` : ''}`;
+  if (s <= now && now < en) return '<span class="live">עכשיו</span> · לסימון';
+  if (en <= now) return 'לא סומנה נוכחות';
+  if (c.hasBot && c.groupId && c.alertsOn && !e.muted) return 'התראה לקבוצה ב-' + hm(s - min * 60000);
+  return e.location ? esc(e.location) : 'נוכחות';
+}
+function avatars(e) {
+  const ts = ((e.att && e.att.absent) || []).map(byId).filter(Boolean);
+  if (!ts.length) return '';
+  const show = ts.slice(0, ts.length > 3 ? 2 : 3), more = ts.length - show.length;
+  return `<span class="avs" aria-label="חסרים">${show.map(t => `<i class="${t.gender}">${esc(initials(t))}</i>`).join('')}${more > 0 ? `<i class="more">${more}+</i>` : ''}</span>`;
+}
+function layout(evs, day) {
+  const base = day.getTime();
+  const items = evs.filter(e => !e.allDay).map(e => {
+    const s = Math.max(0, (new Date(e.start) - base) / 60000);
+    const en = Math.min(24 * 60, Math.max(s + (e.adhoc ? 30 : 1), (new Date(e.end) - base) / 60000));
+    return { e, s, en };
+  }).sort((a, b) => a.s - b.s || (b.en - b.s) - (a.en - a.s));
+  let group = [], end = -1;
+  const flush = () => {
+    const cols = [];
+    group.forEach(it => { let c = cols.findIndex(x => x <= it.s); if (c < 0) { c = cols.length; cols.push(0); } cols[c] = it.en; it.col = c; });
+    group.forEach(it => { it.ncol = cols.length; });
+    group = [];
+  };
+  items.forEach(it => { if (it.s >= end && group.length) { flush(); end = -1; } group.push(it); end = Math.max(end, it.en); });
+  if (group.length) flush();
+  return items;
+}
+function cardHTML(it, startHour, H) {
+  const e = it.e, now = Date.now();
+  const k1 = Math.min(1, H / 100), minH = Math.round(e.requires ? Math.max(24, 52 * k1) : Math.max(18, 26 * k1));
+  const at = (it.s / 60 - startHour).toFixed(4), dur = ((it.en - it.s) / 60).toFixed(4);
+  const h = Math.max(minH, (it.en - it.s) / 60 * H - 4);
+  const right = `calc(var(--gut) + 6px + (100% - var(--gut) - 20px) * ${it.col} / ${it.ncol})`;
+  const width = `calc((100% - var(--gut) - 20px) / ${it.ncol} - 6px)`;
+  const style = `top:calc(${at} * var(--H) + 2px);height:max(${minH}px, calc(${dur} * var(--H) - 4px));right:${right};width:${width}`;
+  if (!e.requires) return `<button class="card c-skip${h < 24 ? ' micro' : ''}" style="${style}" data-act="ev-opts" data-key="${esc(e.key)}"><span class="g">${ic('meal', 15)}<b>${esc(e.title)}</b><span>· ${rng(e.start, e.end)}</span></span></button>`;
+  const k = e.att && e.att.counts;
+  const icon = k ? `<span class="c-ic done">${ic('sqcheck', 24, 1.7)}</span>` : (e.muted && !e.adhoc) ? `<span class="c-ic">${ic('bellOff', 22)}</span>` : `<span class="c-ic">${ic('square', 24, 1.7)}</span>`;
+  const cls = evClass(e, now), sub = evSub(e, now);
+  const bell = hasAlert(e, now) ? `<span class="c-bell" title="התראה ${minTxt(alertMinOf(e))} לפני">${ic('bell', 14, 2.1)}</span>` : '';
+  const title = esc(e.title) + bell + (e.adhoc ? '<span class="tag">בלי משבצת</span>' : '');
+  const when = e.adhoc ? `<span dir="ltr">${hm(e.start)}</span>` : rng(e.start, e.end);
+  if (h < 36) return `<button class="card mini micro ${cls}" style="${style}" data-act="open-ev" data-key="${esc(e.key)}"><div class="c-top"><h4>${esc(e.title)}${bell}</h4></div></button>`;
+  if (h < 72) return `<button class="card mini ${cls}" style="${style}" data-act="open-ev" data-key="${esc(e.key)}"><div class="c-top"><h4>${esc(e.title)}${bell}</h4><span class="c-time">${when}</span></div></button>`;
+  if (h < 118) return `<button class="card ${cls}" style="${style}" data-act="open-ev" data-key="${esc(e.key)}"><div class="c-top"><h4>${title}</h4>${icon}</div><div class="c-mid"><div class="c-sub">${sub}</div><span class="c-time">${ic('clock', 18)} ${when}</span></div></button>`;
+  return `<button class="card ${cls}" style="${style}" data-act="open-ev" data-key="${esc(e.key)}"><div class="c-top"><h4>${title}</h4>${icon}</div>
+    <div class="c-sub">${sub}</div><div class="c-bot"><span class="c-time">${ic('clock', 20)} ${when}</span>${avatars(e)}</div></button>`;
+}
+const DAYN = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+function viewToday() {
+  const isToday = sameDay(S.day, new Date());
+  const ws = weekStart(new Date());
+  const week = [0, 1, 2, 3, 4, 5, 6].map(i => {
+    const d = addDays(ws, i);
+    return `<button class="wd ${sameDay(d, S.day) ? 'on' : ''} ${sameDay(d, new Date()) ? 'today' : ''} ${i === 6 ? 'shabbat' : ''}${S.popDay === d.getTime() ? ' pop' : ''}" data-act="sel-day" data-t="${d.getTime()}" aria-label="${esc(fmt(d, { weekday: 'long', day: 'numeric', month: 'long' }))}"><span>${DAYN[i]}</span><b>${d.getDate()}</b></button>`;
+  }).join('');
+  const evs = S.eventsDay === S.day.getTime() ? S.events : [];
+  const allDay = evs.filter(e => e.allDay);
+  const head = `<section class="cal-head">
+    <div class="cal-top">
+      <div class="brand"><div class="brand-main"><div class="wm-row"><h1 class="wordmark">צאשי</h1>${S.demo ? '<span class="demo-pill" style="font-family:Assistant,sans-serif">הדגמה</span>' : ''}</div><div class="month"><span>${esc(fmt(S.day, { month: 'long' }))}<span class="heb"> · ${hebDate(S.day)}</span></span></div></div><div class="brand-alt" aria-hidden="true">הוספת נוכחות</div></div>
+      <div class="caps"><button data-act="nav" data-to="settings" aria-label="הגדרות">${ic('gear', 22)}</button><button data-act="nav" data-to="people" aria-label="חניכים">${ic('users', 23)}</button><button data-act="adhoc" aria-label="נוכחות בלי משבצת">${ic('plus', 25, 2)}</button></div>
+    </div>
+    <div class="week" id="week">${week}</div>
+    <div class="allwrap">${allDay.length ? `<div class="allrow"><span class="lbl">כל היום</span><div class="bars">${allDay.map(e => `<div class="allbar">${ic('cal', 16)}${esc(e.title)}</div>`).join('')}</div></div>` : ''}</div>
+  </section>`;
+  const wrap = b => head + `<div class="days" id="days"><div class="dayin">${b}</div></div>`;
+  if (S.evError && !evs.filter(e => !e.allDay).length) {
+    const noical = S.evErrorCode === 'noical';
+    return wrap(`<div style="height:16px"></div><div class="note ${noical ? 'info' : 'err'}">${ic(noical ? 'link' : 'x', 18)}<div><b>${noical ? 'עוד לא חיברת יומן' : 'לא הצלחתי לטעון את הלו״ז'}</b><div>${esc(noical ? 'מדביקים קישור iCal של יומן המכינה בהגדרות, והמשבצות יופיעו כאן. אפשר כבר עכשיו לרשום נוכחות בלי משבצת עם ה-+.' : S.evError)}</div>
+      <button class="btn sm ${noical ? 'primary' : ''}" style="margin-top:10px" data-act="${noical ? 'nav' : 'refresh'}" data-to="settings">${noical ? 'חיבור יומן' : 'נסה שוב'}</button></div></div>`);
+  }
+  if (S.evLoading && !evs.length) return wrap('<div style="height:16px"></div><div class="skel"></div><div class="skel" style="height:110px"></div><div class="skel"></div>');
+  const H = S.hourH;
+  const items = layout(evs, S.day);
+  let sh = 8, eh = 20;
+  if (items.length) { sh = Math.min(sh, Math.floor(Math.min(...items.map(i => i.s)) / 60)); eh = Math.max(eh, Math.ceil(Math.max(...items.map(i => i.en)) / 60)); }
+  const nowMin = (Date.now() - S.day.getTime()) / 60000;
+  if (isToday) { sh = Math.min(sh, Math.floor(nowMin / 60)); eh = Math.max(eh, Math.ceil((nowMin + 1) / 60)); }
+  const sun = sunTimes(S.day, SUN_LAT, SUN_LON);
+  const suns = sun ? [['rise', 'זריחה', sun.rise], ['set', 'שקיעה', sun.set]].map(([k, l, d]) => ({ k, l, d, m: (d - S.day) / 60000 })) : [];
+  if (suns[0]) sh = Math.min(sh, Math.floor(suns[0].m / 60));
+  if (suns[1]) eh = Math.max(eh, Math.ceil(suns[1].m / 60));
+  sh = Math.max(0, sh); eh = Math.min(24, Math.max(eh, sh + 1));
+  const showNow = isToday && nowMin >= sh * 60 && nowMin <= eh * 60;
+  const nowY = (nowMin / 60 - sh) * H;
+  // what sits in the hour column, most important first: the now pill, sunrise/sunset, then the hours
+  const taken = showNow ? [[nowY - 13, nowY + 13]] : [];
+  const free = (a, b) => !taken.some(([x, y]) => a < y + 2 && b > x - 2);
+  let sunMarks = '';
+  suns.forEach(x => {
+    const y = (x.m / 60 - sh) * H;
+    if (x.m < sh * 60 || x.m > eh * 60 || !free(y - 9, y + 9)) return;
+    taken.push([y - 9, y + 9]);
+    sunMarks += `<div class="sunmk ${x.k}" style="top:calc(${(x.m / 60 - sh).toFixed(4)} * var(--H))" aria-label="${x.l} ${hmShort(x.d)}"><b dir="ltr">${ic('sun', 11, 2.2)}${hmShort(x.d)}</b></div>`;
+  });
+  let grid = '', period = '';
+  for (let h = sh; h < eh; h++) {
+    const top = (h - sh) * H, p = partOfDay(h);
+    const withName = p !== period && H >= 64 && free(top - 11, top + 26); // the part of the day is named once, on its first free hour
+    const show = withName || free(top - 11, top + 10);
+    if (withName) period = p;
+    grid += `<div class="hr" style="top:calc(${h - sh} * var(--H))"><div class="hl ${show ? '' : 'hide'}"><b dir="ltr">${h}:00</b>${withName ? `<small>${p}</small>` : ''}</div></div>`;
+  }
+  const nowLine = showNow ? `<div class="now" id="nowLine" style="top:calc(${(nowMin / 60 - sh).toFixed(4)} * var(--H))"><i dir="ltr">${hm(Date.now())}</i></div>` : '';
+  const empty = !items.length ? `<div class="tl-empty"><b>אין משבצות ביום הזה</b>אפשר לרשום נוכחות בלי משבצת עם ה-+</div>` : '';
+  return wrap(`<section class="tl${H < 64 ? ' tight' : ''}" id="tl" data-sh="${sh}" style="--H:${H}px;height:calc(${eh - sh} * var(--H) + 20px)">${grid}${sunMarks}${nowLine}${items.map(it => cardHTML(it, sh, H)).join('')}${empty}</section>`);
+}
+function scrollTargetY() {
+  const head = $('.cal-head'), now = $('#nowLine'), target = now || $('#tl .card:not(.c-skip)') || $('#tl .card');
+  if (!head || !target) return null;
+  const off = now ? Math.round((innerHeight - head.offsetHeight) * .3) : 70;
+  return Math.max(0, target.getBoundingClientRect().top + window.scrollY - head.offsetHeight - off);
+}
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let scrollRaf = 0, scrollOff = null;
+function smoothScrollTo(y) {
+  cancelAnimationFrame(scrollRaf); if (scrollOff) scrollOff();
+  y = Math.max(0, Math.min(y, document.documentElement.scrollHeight - innerHeight));
+  const y0 = window.scrollY, dy = y - y0;
+  if (Math.abs(dy) < 2) return;
+  if (reduceMotion()) { window.scrollTo(0, y); return; }
+  const dur = Math.min(760, 380 + Math.abs(dy) * .16), t0 = performance.now();
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const stop = () => { cancelAnimationFrame(scrollRaf); scrollOff && scrollOff(); };
+  scrollOff = () => { removeEventListener('touchstart', stop); removeEventListener('wheel', stop); scrollOff = null; };
+  addEventListener('touchstart', stop, { passive: true }); addEventListener('wheel', stop, { passive: true });
+  const step = now => {
+    const p = Math.min(1, (now - t0) / dur);
+    window.scrollTo(0, y0 + dy * ease(p));
+    if (p < 1) scrollRaf = requestAnimationFrame(step); else scrollOff && scrollOff();
+  };
+  scrollRaf = requestAnimationFrame(step);
+}
+/* the all-day row lives under the dates and stays there all day; when the day changes it drops into place */
+const allRowState = () => { const w = $('.cal-head .allwrap'), r = w && w.querySelector('.allrow'); return { oldH: w ? w.offsetHeight : 0, clone: r && getComputedStyle(r).opacity !== '0' ? r.cloneNode(true) : null }; };
+function animateAllRow({ oldH, clone }) {
+  const w = $('.cal-head .allwrap'); if (!w || !w.animate || reduceMotion()) return;
+  const row = w.querySelector('.allrow'), newH = w.offsetHeight, opt = { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' };
+  if (!oldH && !newH) return;
+  if (oldH !== newH) w.animate([{ height: oldH + 'px' }, { height: newH + 'px' }], opt);
+  if (clone) {
+    clone.classList.add('leaving'); w.appendChild(clone);
+    clone.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-8px)' }], { ...opt, duration: 180, fill: 'forwards' }).finished.then(() => clone.remove(), () => clone.remove());
+  }
+  if (row) row.animate([{ opacity: 0, transform: 'translateY(-12px)' }, { opacity: 1, transform: 'none' }], { ...opt, delay: clone ? 90 : 30, fill: 'backwards' });
+}
+/* switch day like Apple Calendar: the day slides in from its side of the week strip, then scrolls to the hour */
+function goToDay(t) {
+  if (S.day.getTime() === t.getTime()) {
+    if (S.slide || S.sliding || (S.evLoading && !S.events.length)) return;
+    const y = scrollTargetY(); if (y != null) smoothScrollTo(y);
+    return;
+  }
+  if (!S.slide) { const old = $('#days > .dayin'); S.slide = { dir: 0, old, h: old ? old.offsetHeight : 0 }; }
+  S.slide.dir = t > S.day ? 1 : -1;
+  if (!S.allAnim) S.allAnim = allRowState();
+  S.day = t; S.scrolledFor = ''; S.smoothScroll = true; S.popDay = t.getTime();
+  loadEvents();
+}
+function startSlide() {
+  const { dir, old, h } = S.slide; S.slide = null;
+  const box = $('#days'), cur = box && box.firstElementChild;
+  if (!box || !cur || !old || !dir || reduceMotion() || !cur.animate) return;
+  old.classList.add('ghost'); old.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  box.appendChild(old);
+  box.style.minHeight = h + 'px'; // keeps the sticky header in place while the old day is still on screen
+  const W = box.offsetWidth, opt = { duration: 380, easing: 'cubic-bezier(.32,.72,0,1)' };
+  // RTL: later days sit to the left in the week strip, so a later day enters from the left
+  const a = cur.animate([{ transform: `translateX(${-dir * W}px)` }, { transform: 'none' }], opt);
+  old.animate([{ transform: 'none' }, { transform: `translateX(${dir * W}px)` }], { ...opt, fill: 'forwards' });
+  S.sliding = true;
+  S.slideDone = a.finished.catch(() => {}).then(() => {
+    old.remove(); box.style.minHeight = ''; S.sliding = false;
+    if (S.pendingRender && !isEditing()) render();
+  });
+}
+function afterTodayRender() {
+  const key = dkey(S.day);
+  if (S.scrolledFor === key || (S.evLoading && !S.events.length)) return;
+  S.scrolledFor = key;
+  const smooth = S.smoothScroll; S.smoothScroll = false;
+  const go = () => requestAnimationFrame(() => {
+    const y = scrollTargetY(); if (y == null) return;
+    if (smooth) smoothScrollTo(y); else window.scrollTo({ top: y, behavior: 'auto' });
+  });
+  if (S.sliding) S.slideDone.then(go); else go();
+}
+
+/* ═════════ ATTENDANCE ═════════ */
+const inAud = (t, aud) => t.active && (aud === 'all' || t.gender === aud);
+const findEv = key => S.events.find(e => e.key === key) || (S.adhocDraft && S.adhocDraft.key === key && S.adhocDraft) || (Array.isArray(S.upcoming) && S.upcoming.find(e => e.key === key));
+const STATUS = { p: 'נוכח/ת', a: 'חסר/ה', l: 'איחור', e: 'באישור' };
+function attPeople(A) {
+  const kis = kisSet(A.ev.start);
+  const all = S.trainees.filter(t => inAud(t, A.audience)).sort(byFirst);
+  return { exp: all.filter(t => !kis.has(t.id)), kis: all.filter(t => kis.has(t.id)) };
+}
+function countsOf(A) {
+  const { exp, kis } = attPeople(A);
+  const c = { p: 0, a: 0, l: 0, e: 0, u: 0, k: kis.length, total: exp.length };
+  exp.forEach(t => { const m = A.marks[t.id]; c[m && ['p', 'a', 'l', 'e'].includes(m.s) ? m.s : 'u']++; });
+  return c;
+}
+function pbar(c) {
+  const t = c.total || 1, w = n => (n / t * 100).toFixed(1) + '%';
+  return `<div class="pbar"><i class="ok" style="width:${w(c.p)}"></i><i class="late" style="width:${w(c.l)}"></i><i class="exc" style="width:${w(c.e)}"></i><i class="bad" style="width:${w(c.a)}"></i></div>`;
+}
+async function openAttendance(key) {
+  const ev = findEv(key); if (!ev) return;
+  const pend = store.get('pending', {});
+  const cached = pend[key] || store.get('att:' + key, null);
+  const A = S.cur = { ev, sort: store.get('attSort', 'random') === 'last' ? 'last' : 'random', rank: shuffleRank(S.trainees.map(t => t.id)), audience: (cached && cached.audience) || (ev.att && ev.att.audience) || 'all', marks: (cached && cached.marks) || {}, q: '', dirty: !!pend[key], loading: !cached && !ev.fresh, timer: null, state: '' };
+  const loc = ev.location ? `<span>·</span><span>${esc(ev.location)}</span>` : '';
+  A.sheet = openSheet(`
+    <div class="sh-head"><div class="t"><h2>${esc(ev.title)}</h2><p><span>${esc(weekday(new Date(ev.start)))}</span>${ev.adhoc ? `<span dir="ltr">${hm(ev.start)}</span> · בלי משבצת` : rng(ev.start, ev.end)}${loc}</p></div>
+      <button class="xbtn" data-act="ev-opts" data-key="${esc(key)}" aria-label="אפשרויות">${ic('more', 18)}</button>
+      <button class="xbtn done" data-act="att-done" aria-label="שמירת הנוכחות">${ic('check', 20, 2.6)}</button></div>
+    <div id="attStats"></div>
+    <div class="att-tools">
+      <label class="search">${ic('search', 18)}<input type="search" placeholder="חיפוש" data-input="att-q" enterkeyhint="search" autocomplete="off"></label>
+      <div class="seg gseg" id="audSeg">${audSeg('aud', '')}</div>
+    </div>
+    <div class="sh-body" id="attList"></div>
+    <div class="sh-foot"><button class="btn" data-act="rest-present" id="restBtn">${ic('check', 18, 2.2)} השאר נוכחים</button><button class="btn primary" data-act="absent-msg">הודעת חסרים</button></div>
+  `, { onClose: () => {
+    flushSave();
+    if (ev.adhoc && S.adhocDraft && S.adhocDraft.key === ev.key) {
+      if (Object.keys(A.marks).length && !S.events.some(e => e.key === ev.key)) S.events = [...S.events, ev];
+      S.adhocDraft = null;
+    }
+    S.cur = null; if (S.tab === 'today') render();
+  } });
+  renderAtt();
+  if (!pend[key] && !ev.fresh) {
+    try {
+      const rec = await API.call('attendance', { key, start: ev.start });
+      if (S.cur === A && !A.dirty && rec) { A.marks = rec.marks || {}; A.audience = rec.audience || A.audience; store.set('att:' + key, { marks: A.marks, audience: A.audience }); }
+    } catch (e) { if (S.cur === A && e.code !== 'auth') toast(e.message, 'err'); }
+  }
+  A.loading = false;
+  if (S.cur === A) renderAtt();
+}
+function renderAtt() { renderAttStats(); renderAttList(); }
+function renderAttStats() {
+  const A = S.cur; if (!A) return;
+  const c = countsOf(A);
+  $('#attStats').innerHTML = `<div class="stats">
+      <div class="stat ok"><b>${c.p}</b><span>נוכחים</span></div><div class="stat bad"><b>${c.a}</b><span>חסרים</span></div>
+      <div class="stat late"><b>${c.l}</b><span>איחור</span></div><div class="stat exc"><b>${c.e}</b><span>באישור</span></div>
+      <div class="stat"><b>${c.u}</b><span>לא סומנו</span></div></div>${pbar(c)}<div class="save-ind" id="saveInd"></div>`;
+  setInd(A);
+  $$('#audSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === A.audience));
+  const rb = $('#restBtn'); if (rb) rb.disabled = !c.u;
+}
+function renderAttList() {
+  const A = S.cur; if (!A) return;
+  const q = A.q.trim();
+  const { exp, kis } = attPeople(A);
+  const f = t => !q || fullName(t).includes(q);
+  // one mixed list: random (new order every time the sheet opens) or by last name
+  const list = exp.filter(f).sort(A.sort === 'last' ? byLast : (a, b) => (A.rank[a.id] ?? 1e6) - (A.rank[b.id] ?? 1e6));
+  const label = A.audience === 'm' ? 'בנים' : A.audience === 'f' ? 'בנות' : 'כולם';
+  let html = '';
+  if (list.length) html += `<div class="grp">${label} <span class="grp-end"><small>${list.length}</small><button class="sortbtn" data-act="att-sort" aria-label="שינוי סדר">${ic(A.sort === 'last' ? 'sortaz' : 'shuffle', 15, 2)}${A.sort === 'last' ? 'לפי שם משפחה' : 'סדר אקראי'}</button></span></div>` + list.map(trRow).join('');
+  const k = kis.filter(f);
+  if (k.length) html += `<div class="grp">בכיסופים השבוע <small>לא נספרים</small></div>` + k.map(t => `<div class="tr kis"><div class="av ${t.gender}">${esc(initials(t))}</div><div class="tr-name"><b>${esc(fullName(t))}</b><small>כיסופים</small></div></div>`).join('');
+  $('#attList').innerHTML = html || '<div class="empty">אין חניכים להצגה</div>';
+}
+function trRow(t) {
+  const m = S.cur.marks[t.id] || {};
+  const s = ['p', 'a', 'l', 'e'].includes(m.s) ? m.s : 'u';
+  const small = s === 'e' ? 'באישור' + (m.n ? ' · ' + esc(m.n) : '') : (m.n ? esc(m.n) : '');
+  return `<div class="tr" data-id="${t.id}" data-s="${s}"><div class="av ${t.gender}">${esc(initials(t))}</div>
+    <div class="tr-name"><b>${esc(fullName(t))}</b>${small ? `<small>${small}</small>` : ''}</div>
+    <div class="mk"><button data-act="mark" data-s="p" aria-label="נוכח">${ic('check', 19, 2.4)}</button><button data-act="mark" data-s="a" aria-label="חסר">${ic('x', 18, 2.4)}</button><button data-act="mark" data-s="l" aria-label="איחור">${ic('clock', 19, 2.1)}</button><button data-act="mark-more" aria-label="עוד">${ic('more', 18)}</button></div></div>`;
+}
+function updateRow(id) { const row = $(`#attList .tr[data-id="${id}"]`), t = byId(id); if (row && t) row.outerHTML = trRow(t); }
+function setMark(id, s, note) {
+  const A = S.cur; if (!A) return;
+  const m = A.marks[id];
+  if (note !== undefined) {
+    if (s && s !== 'u') A.marks[id] = note ? { s, n: note } : { s };
+    else if (note) A.marks[id] = { s: 'u', n: note };
+    else delete A.marks[id];
+  } else if (m && m.s === s) { if (m.n) A.marks[id] = { s: 'u', n: m.n }; else delete A.marks[id]; }
+  else A.marks[id] = { ...(m || {}), s };
+  A.dirty = true; haptic();
+  updateRow(id); renderAttStats(); queueSave();
+}
+function queueSave() {
+  const A = S.cur; if (!A) return;
+  store.set('att:' + A.ev.key, { marks: A.marks, audience: A.audience });
+  const pend = store.get('pending', {});
+  pend[A.ev.key] = { key: A.ev.key, event: { title: A.ev.title, start: A.ev.start, end: A.ev.end }, audience: A.audience, marks: A.marks };
+  store.set('pending', pend);
+  clearTimeout(A.timer); A.timer = setTimeout(() => doSave(A), 700);
+}
+function flushSave() { const A = S.cur; if (A && A.timer) { clearTimeout(A.timer); A.timer = null; doSave(A); } }
+async function doSave(A) {
+  A.timer = null;
+  const payload = store.get('pending', {})[A.ev.key];
+  if (!payload) return;
+  A.state = 'saving'; setInd(A);
+  try {
+    const r = await API.call('saveAttendance', payload);
+    const pend = store.get('pending', {});
+    if (pend[A.ev.key] && JSON.stringify(pend[A.ev.key].marks) === JSON.stringify(payload.marks) && pend[A.ev.key].audience === payload.audience) { delete pend[A.ev.key]; store.set('pending', pend); }
+    const absent = Object.entries(payload.marks).filter(([, m]) => m.s === 'a').map(([id]) => id).filter(id => { const t = byId(id); return t && inAud(t, payload.audience); });
+    A.ev.fresh = false;
+    A.ev.att = { counts: r.counts, updated: r.updated, audience: payload.audience, absent };
+    [S.events, S.upcoming].forEach(arr => { if (Array.isArray(arr)) arr.forEach(e => { if (e.key === A.ev.key) { e.att = { counts: r.counts, updated: r.updated, audience: payload.audience, absent }; e.fresh = false; } }); });
+    store.set('ev:' + dkey(S.day), S.events);
+    A.state = 'saved'; A.dirty = false;
+  } catch (e) { A.state = 'error'; }
+  setInd(A);
+}
+function setInd(A) {
+  if (S.cur !== A) return;
+  const el = $('#saveInd'); if (!el) return;
+  const k = countsOf(A).k;
+  el.className = 'save-ind ' + (A.state === 'error' ? 'err' : '');
+  el.textContent = [A.state === 'saving' ? 'שומר…' : A.state === 'saved' ? 'נשמר ✓' : A.state === 'error' ? 'לא נשמר – אנסה שוב אוטומטית' : A.loading ? 'טוען…' : '', k ? `${k} בכיסופים` : ''].filter(Boolean).join(' · ');
+}
+async function flushPending() {
+  const pend = store.get('pending', {});
+  for (const k of Object.keys(pend)) {
+    if (S.cur && S.cur.ev.key === k) continue;
+    try { await API.call('saveAttendance', pend[k]); const p2 = store.get('pending', {}); delete p2[k]; store.set('pending', p2); } catch (e) { break; }
+  }
+}
+function openMarkMore(id) {
+  const t = byId(id), A = S.cur; if (!t || !A) return;
+  const m = A.marks[id] || {};
+  let s = m.s || 'u';
+  const sh = openSheet(`<div class="sh-head"><div class="av ${t.gender}">${esc(initials(t))}</div><div class="t"><h2>${esc(fullName(t))}</h2><p>${esc(A.ev.title)}</p></div><button class="xbtn" data-act="close" aria-label="סגור">${ic('close', 18)}</button></div>
+    <div class="st-grid">${Object.entries(STATUS).map(([k, l]) => `<button class="st-btn ${s === k ? 'on' : ''}" data-s="${k}">${ic({ p: 'check', a: 'x', l: 'clock', e: 'note' }[k], 19, 2.2)} ${l}</button>`).join('')}</div>
+    <label class="field"><span>הערה, תופיע בהודעה (למשל "בתורנות")</span><input type="text" id="mmNote" value="${esc(m.n || '')}" maxlength="60" enterkeyhint="done"></label>
+    <div class="sh-foot"><button class="btn" data-x="clear">נקה סימון</button><button class="btn primary" data-x="save">שמור</button></div>`);
+  sh.el.addEventListener('click', e => {
+    const b = e.target.closest('.st-btn');
+    if (b) { s = b.dataset.s; $$('.st-btn', sh.el).forEach(x => x.classList.toggle('on', x === b)); haptic(); return; }
+    const x = e.target.closest('[data-x]'); if (!x) return;
+    if (x.dataset.x === 'clear') setMark(id, 'u', ''); else setMark(id, s, $('#mmNote', sh.el).value.trim());
+    sh.close();
+  });
+}
+function buildAbsentMsg(A) {
+  const { exp, kis } = attPeople(A);
+  const g = { p: [], a: [], l: [], e: [], u: [] };
+  exp.forEach(t => { const m = A.marks[t.id]; g[m && g[m.s] ? m.s : 'u'].push({ t, n: m && m.n }); });
+  const allF = arr => arr.length > 0 && arr.every(x => x.t.gender === 'f');
+  const names = arr => arr.map(x => fullName(x.t) + (x.n ? ` (${x.n})` : '')).join(', ');
+  const aud = A.audience === 'f' ? ', בנות' : A.audience === 'm' ? ', בנים' : '';
+  const out = [`*נוכחות – ${A.ev.title}* (${hm(A.ev.start)}${aud})`, `הגיעו ${g.p.length + g.l.length} מתוך ${exp.length}`];
+  const lines = [];
+  if (g.a.length) lines.push(`${allF(g.a) ? 'חסרות' : 'חסרים'}: ${names(g.a)}`);
+  if (g.l.length) lines.push(`איחרו: ${names(g.l)}`);
+  if (g.e.length) lines.push(`באישור: ${names(g.e)}`);
+  if (kis.length) lines.push(`כיסופים: ${kis.map(fullName).join(', ')}`);
+  if (!g.a.length && !g.l.length) lines.unshift(A.audience === 'f' ? 'כולן הגיעו' : 'כולם הגיעו');
+  out.push('', ...lines);
+  if (cfg().signature) out.push('', cfg().signature);
+  return { text: out.join('\n'), unmarked: g.u };
+}
+function botReady() { const c = cfg(); return !!(c.hasBot && c.groupId); }
+function openAbsentMsg() {
+  const A = S.cur; if (!A) return;
+  flushSave();
+  const { text, unmarked } = buildAbsentMsg(A);
+  const grp = cfg().groupName || '';
+  const sh = openSheet(`<div class="sh-head"><div class="t"><h2>הודעת חסרים</h2><p>אפשר לערוך לפני השליחה</p></div><button class="xbtn" data-act="close" aria-label="סגור">${ic('close', 18)}</button></div>
+    <div class="sh-body">${unmarked.length ? `<div class="warnbox">${plural(unmarked.length, 'חניך אחד עוד לא סומן', 'חניכים עוד לא סומנו')} ולא ${unmarked.length === 1 ? 'מופיע' : 'מופיעים'} בהודעה</div>` : ''}
+    <textarea class="msg-box" id="msgTxt" dir="rtl">${esc(text)}</textarea></div>
+    <div class="sh-foot"><button class="btn" data-x="copy">${ic('copy', 18)} העתק</button><button class="btn" data-x="share">${ic('share', 18)} שתף</button></div>
+    ${botReady() ? `<button class="btn primary block" data-x="bot" style="margin-top:10px">${ic('send', 18)} שלח ל${esc(grp)}</button>` : `<button class="btn block" data-x="connect" style="margin-top:10px">חבר בוט כדי לשלוח ישר לקבוצה</button>`}`);
+  sh.el.addEventListener('click', async e => {
+    const x = e.target.closest('[data-x]'); if (!x) return;
+    const t = $('#msgTxt', sh.el).value.trim();
+    if (x.dataset.x === 'copy') toast(await copyText(t) ? 'הועתק' : 'לא הצלחתי להעתיק');
+    if (x.dataset.x === 'share') shareText(t);
+    if (x.dataset.x === 'connect') { STACK.slice().forEach(s => s.close()); setTimeout(() => openPanel('bot'), 200); }
+    if (x.dataset.x === 'bot') {
+      if (!await confirmBox({ title: `לשלוח ל"${grp}"?`, text: t, ok: 'שלח' })) return;
+      await withBusy(x, async () => {
+        try { await API.call('send', { text: t, kind: 'נוכחות' }); toast(S.demo ? 'הדגמה: נרשם, לא נשלח באמת' : 'נשלח לקבוצה'); sh.close(); S.log = null; }
+        catch (err) { toast(err.message, 'err'); }
+      })();
+    }
+  });
+}
+function roundQuarter(d) {
+  const x = new Date(d);
+  const m = Math.round((x.getHours() * 60 + x.getMinutes()) / 15) * 15;
+  x.setHours(0, Math.min(m, 23 * 60 + 45), 0, 0);
+  return x;
+}
+function openAdhoc() {
+  const base = roundQuarter(new Date());
+  const sh = openSheet(`<div class="sh-head"><div class="t"><h2>נוכחות בלי משבצת</h2><p>${esc(weekday(S.day))} · <span dir="ltr">${hm(base)}</span></p></div><button class="xbtn" data-act="close" aria-label="סגירה">${ic('close', 18)}</button></div>
+    <label class="field" style="margin-top:0"><span>כותרת</span><input type="text" id="adTitle" placeholder="למשל: מפקד ערב" maxlength="80" enterkeyhint="go"></label>
+    <div class="row" style="margin-top:12px;flex-wrap:nowrap"><div class="stepper" style="flex:none;height:50px" aria-label="שעה"><button data-x="t" data-d="15" aria-label="רבע שעה אחרי" style="height:44px">+</button><b dir="ltr" id="adTime" style="min-width:58px;font-size:17px">${hm(base)}</b><button data-x="t" data-d="-15" aria-label="רבע שעה לפני" style="height:44px">−</button></div>
+      <button class="btn primary" data-x="go" style="flex:1">הזן נוכחות</button></div>`, { onClose: () => document.documentElement.classList.remove('mode-adhoc') });
+  document.documentElement.classList.add('mode-adhoc');
+  let mins = base.getHours() * 60 + base.getMinutes();
+  const go2 = () => {
+    const st = new Date(S.day); st.setHours(Math.floor(mins / 60), mins % 60, 0, 0);
+    const ev = { key: 'adhoc_' + st.getTime() + '_' + Math.floor(Math.random() * 1e4), title: $('#adTitle', sh.el).value.trim() || 'נוכחות', start: st.toISOString(), end: st.toISOString(), location: '', auto: true, override: null, requires: true, muted: true, adhoc: true, att: null, fresh: true };
+    S.adhocDraft = ev;
+    sh.close();
+    setTimeout(() => openAttendance(ev.key), 140);
+  };
+  sh.el.addEventListener('click', e => {
+    const t = e.target.closest('[data-x=t]');
+    if (t) { mins = Math.max(0, Math.min(23 * 60 + 45, mins + +t.dataset.d)); const tt = new Date(); tt.setHours(0, mins, 0, 0); $('#adTime', sh.el).textContent = hm(tt); $('p span[dir=ltr]', sh.el).textContent = hm(tt); haptic(4); return; }
+    if (e.target.closest('[data-x=go]')) go2();
+  });
+  sh.el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'adTitle') { e.preventDefault(); go2(); } });
+  setTimeout(() => { const i = $('#adTitle', sh.el); if (i) i.focus(); }, 350);
+}
+function openEventOpts(key) {
+  const ev = findEv(key); if (!ev) return;
+  const c = cfg();
+  if (ev.adhoc) {
+    const sh = openSheet(`<div class="sh-head"><div class="t"><h2>${esc(ev.title)}</h2><p>נוכחות בלי משבצת · <span dir="ltr">${hm(ev.start)}</span></p></div><button class="xbtn" data-act="close" aria-label="סגור">${ic('close', 18)}</button></div>
+      <button class="btn danger block" data-x="del">${ic('trash', 18)} מחק את הרישום</button>`);
+    sh.el.addEventListener('click', async e => {
+      if (!e.target.closest('[data-x=del]')) return;
+      if (!await confirmBox({ title: 'למחוק את רישום הנוכחות?', ok: 'מחק', danger: true })) return;
+      try {
+        if (!ev.fresh) await API.call('deleteAdhoc', { key, start: ev.start });
+        if (S.adhocDraft && S.adhocDraft.key === key) S.adhocDraft = null;
+        S.events = S.events.filter(x => x.key !== key); store.set('ev:' + dkey(S.day), S.events);
+        const p = store.get('pending', {}); delete p[key]; store.set('pending', p);
+        STACK.slice().forEach(s => s.close()); render(); toast('נמחק');
+      } catch (err) { toast(err.message, 'err'); }
+    });
+    return;
+  }
+  const sh = openSheet(`<div class="sh-head"><div class="t"><h2>${esc(ev.title)}</h2><p>${rng(ev.start, ev.end)}</p></div><button class="xbtn" data-act="close" aria-label="סגור">${ic('close', 18)}</button></div>
+    <div class="line"><div class="t"><b>דורש נוכחות</b><small>${ev.auto ? 'זוהתה כמשבצת רגילה' : 'זוהתה כארוחה / הפסקה'}${ev.override !== null ? ' · שונה ידנית' : ''}</small></div><label class="sw"><input type="checkbox" data-x="req" ${ev.requires ? 'checked' : ''}><i></i></label></div>
+    <div class="line"><div class="t"><b>התראה בוואטסאפ</b><small>${!c.alertsOn ? 'ההתראות כבויות בחלונית הבוט' : `${minTxt(alertMinOf(ev))} לפני${ev.alertMin ? ' · שונה למשבצת הזו' : ''}`}</small></div><label class="sw"><input type="checkbox" data-x="alert" ${ev.requires && !ev.muted ? 'checked' : ''} ${ev.requires ? '' : 'disabled'}><i></i></label></div>
+    ${ev.requires && c.alertsOn ? `<div class="line" id="evAlertRow"${ev.muted ? ' hidden' : ''}><div class="t"><b>מתי לשלוח</b><small>ברירת מחדל: ${minTxt(+c.alertMin || 5)}</small></div>${alertSeg('ev-alert', alertMinOf(ev), ` data-key="${esc(key)}"`)}</div>` : ''}
+    ${ev.override !== null ? '<button class="btn sm block" data-x="auto" style="margin-top:6px">חזור לזיהוי אוטומטי</button>' : ''}
+    ${ev.requires && !(S.cur && S.cur.ev.key === key) ? `<button class="btn primary block" data-x="open" style="margin-top:12px">סימון נוכחות</button>` : ''}`);
+  const apply = async (field, value) => {
+    try {
+      await API.call('setFlag', { key, field, value });
+      [S.events, S.upcoming].forEach(arr => { if (Array.isArray(arr)) arr.forEach(e => {
+        if (e.key !== key) return;
+        if (field === 'muted') e.muted = !!value; else if (field === 'alert') e.alertMin = value; else { e.override = value; e.requires = value === null ? e.auto : value; }
+      }); });
+      store.set('ev:' + dkey(S.day), S.events);
+      render();
+    } catch (err) { toast(err.message, 'err'); }
+  };
+  sh.el.addEventListener('change', async e => {
+    const x = e.target.closest('[data-x]'); if (!x) return;
+    if (x.dataset.x === 'req') { await apply('requires', x.checked); sh.close(); }
+    if (x.dataset.x === 'alert') { await apply('muted', !x.checked); const r = $('#evAlertRow', sh.el); if (r) r.hidden = !x.checked; }
+  });
+  sh.el.addEventListener('click', async e => {
+    const b = e.target.closest('[data-act=ev-alert]'); if (!b) return;
+    e.stopPropagation();
+    const v = +b.dataset.v, def = +cfg().alertMin || 5;
+    $$('[data-act=ev-alert]', sh.el).forEach(x => x.classList.toggle('on', x === b)); haptic(4);
+    await apply('alert', v === def ? null : v); // picking the default follows the default from then on
+    const sm = $('.line .t small', sh.el.querySelector('[data-x=alert]').closest('.line'));
+    if (sm) sm.textContent = `${minTxt(v)} לפני${v === def ? '' : ' · שונה למשבצת הזו'}`;
+  }, true);
+  sh.el.addEventListener('click', async e => {
+    const x = e.target.closest('[data-x]'); if (!x) return;
+    if (x.dataset.x === 'auto') { await apply('requires', null); sh.close(); }
+    if (x.dataset.x === 'open') { sh.close(); openAttendance(key); }
+  });
+}
+
+/* ═════════ COMPOSE ═════════ */
+function openCompose() {
+  const C = S.compose;
+  const chips = ['תזכורת למי שחסר במשבצת האחרונה', 'המשבצת הבאה זזה ב-10 דקות', 'מילה טובה על הנוכחות היום', 'מה יש לנו היום'];
+  const sh = openSheet(`<div class="sh-head"><div class="t"><h2>הודעה לקבוצה</h2><p>כותבים בקצרה, והבוט מנסח לפי הלו״ז והנוכחות</p></div><button class="xbtn" data-act="close" aria-label="סגור">${ic('close', 18)}</button></div>
+    <div class="sh-body" id="cmpBody"></div>`);
+  const draw = () => {
+    $('#cmpBody', sh.el).innerHTML = `
+      <textarea id="cmpTxt" placeholder="מה רוצים להגיד? למשל: למי שאיחר לשיעור הבוקר, מחר מתחילים ב-8:30 בדיוק" style="min-height:110px">${esc(C.text)}</textarea>
+      <div class="chips">${chips.map(x => `<button class="chip" data-x="chip">${esc(x)}</button>`).join('')}</div>
+      <button class="btn primary block" data-x="draft" style="margin-top:10px" ${C.busy ? 'disabled' : ''}>${ic('pen', 18)} ${C.busy ? 'מנסח…' : C.draft ? 'לנסח מחדש' : 'לנסח'}</button>
+      ${C.draft ? `<div class="draft"><div class="draft-label">הנוסח, אפשר לערוך</div>
+        <textarea id="draftTxt" class="msg-box">${esc(C.draft)}</textarea>
+        <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input type="text" id="fbTxt" placeholder="מה לשנות? (קצר יותר, רשמי יותר…)" value="${esc(C.feedback)}" enterkeyhint="send"><button class="btn sm" data-x="redraft" style="flex:none" ${C.busy ? 'disabled' : ''}>תקן</button></div>
+        <div class="row" style="margin-top:10px"><button class="btn" data-x="copy">${ic('copy', 18)} העתק</button>${botReady() ? `<button class="btn primary" data-x="send">${ic('send', 18)} אשר ושלח</button>` : `<button class="btn" data-x="share">${ic('share', 18)} שתף</button>`}</div>
+        ${botReady() ? '' : '<div class="hint" style="text-align:center">כדי לשלוח ישר לקבוצה צריך לחבר בוט (האייקון של הבוט למטה)</div>'}</div>` : ''}`;
+  };
+  const sync = () => { const t = $('#cmpTxt', sh.el), d = $('#draftTxt', sh.el), f = $('#fbTxt', sh.el); if (t) C.text = t.value; if (d) C.draft = d.value; if (f) C.feedback = f.value; };
+  const run = async refine => {
+    sync();
+    if (!C.text.trim()) { toast('כתוב קודם מה רוצים להגיד', 'err'); return; }
+    C.busy = true; draw();
+    try {
+      const now = new Date();
+      const r = await API.call('draft', { instruction: C.text, from: dayStart(now).toISOString(), to: addDays(dayStart(now), 1).toISOString(), previous: refine ? C.draft : '', feedback: refine ? C.feedback : '' });
+      C.draft = r.text; if (refine) C.feedback = '';
+    } catch (e) { toast(e.message, 'err'); }
+    C.busy = false; draw();
+    const d = $('#draftTxt', sh.el); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  draw();
+  sh.el.addEventListener('input', sync);
+  sh.el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'fbTxt') { e.preventDefault(); run(true); } });
+  sh.el.addEventListener('click', async e => {
+    const x = e.target.closest('[data-x]'); if (!x) return;
+    sync();
+    const k = x.dataset.x;
+    if (k === 'chip') { C.text = x.textContent; const t = $('#cmpTxt', sh.el); t.value = C.text; t.focus(); }
+    if (k === 'draft') run(false);
+    if (k === 'redraft') run(true);
+    if (k === 'copy') toast(await copyText(C.draft) ? 'הועתק' : 'לא הצלחתי להעתיק');
+    if (k === 'share') shareText(C.draft);
+    if (k === 'send') {
+      const t = C.draft.trim(); if (!t) return;
+      if (!await confirmBox({ title: `לשלוח ל"${cfg().groupName || 'קבוצה'}"?`, text: t, ok: 'שלח' })) return;
+      withBusy(x, async () => {
+        try { await API.call('send', { text: t, kind: 'AI' }); toast(S.demo ? 'הדגמה: נרשם, לא נשלח באמת' : 'נשלח לקבוצה'); S.compose = { text: '', draft: '', feedback: '', busy: false }; S.log = null; sh.close(); if (S.panel === 'bot') loadBot(); }
+        catch (err) { toast(err.message, 'err'); }
+      })();
+    }
+  });
+}
+
+/* ═════════ PEOPLE ═════════ */
+function weekStats() {
+  const st = {};
+  (S.week || []).forEach(r => Object.entries(r.marks || {}).forEach(([id, m]) => {
+    const t = byId(id); if (!t) return;
+    if (r.audience && r.audience !== 'all' && t.gender !== r.audience) return;
+    st[id] = st[id] || { p: 0, a: 0, l: 0, e: 0, k: 0, miss: [] };
+    if (st[id][m.s] !== undefined) st[id][m.s]++;
+    if (m.s === 'a' || m.s === 'l') st[id].miss.push({ s: m.s, title: r.title, start: r.start });
+  }));
+  return st;
+}
+function personRow(t, st, kisNow) {
+  const s = st[t.id];
+  let line = !t.active ? 'לא פעיל' : kisNow.has(t.id) ? '<span style="color:var(--kis)">בכיסופים השבוע</span>' : !S.week ? '&nbsp;' : !s ? 'השבוע: אין נתונים' : (!s.a && !s.l) ? 'השבוע: נוכחות מלאה' :
+    `השבוע: ${s.a ? `<span class="bad">${plural(s.a, 'חיסור אחד', 'חיסורים')}</span>` : ''}${s.a && s.l ? ' · ' : ''}${s.l ? `<span class="late">${plural(s.l, 'איחור אחד', 'איחורים')}</span>` : ''}`;
+  return `<button class="person" data-act="p-open" data-id="${t.id}"><div class="av ${t.gender} ${t.active ? '' : 'off'}">${esc(initials(t))}</div><div class="p-main"><b>${esc(fullName(t))}</b><small>${line}</small></div><span style="color:var(--faint)">${ic('chevL', 18)}</span></button>`;
+}
+function peopleList() {
+  const st = weekStats(), q = S.pQ.trim(), kisNow = kisSet(new Date());
+  const score = t => { const x = st[t.id] || {}; return (x.a || 0) * 2 + (x.l || 0); };
+  const sorter = S.pSort === 'abs' ? (a, b) => score(b) - score(a) || byFirst(a, b) : byFirst;
+  const pass = t => (S.pFilter === 'all' || t.gender === S.pFilter) && (!q || fullName(t).includes(q));
+  const sec = (g, label) => {
+    const act = S.trainees.filter(t => t.gender === g && t.active && pass(t)).sort(sorter);
+    const off = S.trainees.filter(t => t.gender === g && !t.active && pass(t)).sort(byFirst);
+    if (!act.length && !off.length) return '';
+    return `<div class="grp">${label} <small>${act.length}</small></div>` + [...act, ...off].map(t => personRow(t, st, kisNow)).join('');
+  };
+  const html = sec('m', 'בנים') + sec('f', 'בנות');
+  const count = S.trainees.filter(pass).length;
+  return { html: html || '<div class="empty">לא נמצאו חניכים</div>', count };
+}
+function kisCard() {
+  const ws = weekStart(new Date()), w = S.kis[dkey(ws)] || {};
+  const slot = (g, lbl) => { const t = w[g] && byId(w[g]); return `<button class="kis-slot" data-act="kis-pick" data-g="${g}"><span class="lbl">${lbl}</span>${t ? `<div class="av ${g}" style="width:34px;height:34px;font-size:13px">${esc(initials(t))}</div><b>${esc(fullName(t))}</b>` : `<span class="ph2">בחירת ${g === 'm' ? 'בן' : 'בת'}</span>`}<span style="color:var(--faint)">${ic('chevL', 16)}</span></button>`; };
+  return `<section class="box"><div class="kis-head"><h3 style="margin:0">כיסופים</h3>
+    <span style="font-size:14.5px;color:var(--muted)">השבוע · ${weekRange(ws)}</span></div>
+    ${slot('m', 'בן')}${slot('f', 'בת')}
+    <div class="hint">השניים לא נמצאים במכינה כל השבוע, ולא נספרים בנוכחות.</div></section>`;
+}
+function panelPeople() {
+  const act = S.trainees.filter(t => t.active), r = peopleList();
+  return { title: 'חניכים', sub: `${act.length} פעילים · ${act.filter(t => t.gender === 'm').length} בנים · ${act.filter(t => t.gender === 'f').length} בנות`,
+    extra: `<button class="addbtn" data-act="p-add" aria-label="הוספת חניך">${ic('plus', 20, 2.2)}</button>`,
+    html: `${kisCard()}
+    <div class="tools"><label class="search">${ic('search', 18)}<input type="search" placeholder="חיפוש" value="${esc(S.pQ)}" data-input="p-q" enterkeyhint="search" autocomplete="off"></label>
+      <div class="seg gseg">${audSeg('p-filter', S.pFilter)}</div></div>
+    <div class="pad" style="display:flex;justify-content:flex-end;margin-top:6px"><button class="chip" data-act="p-sort">${S.pSort === 'abs' ? 'סדר: הכי הרבה חיסורים' : 'סדר: א–ב'}</button></div>
+    <div class="pad" id="pList">${r.html}</div>` };
+}
+function editTrainee(id) {
+  const t = id ? byId(id) : { id: 't' + Date.now().toString(36), first: '', last: '', gender: 'm', active: true };
+  const isNew = !id;
+  let g = t.gender;
+  const s = weekStats()[t.id] || { miss: [] };
+  const miss = s.miss.sort((a, b) => a.start < b.start ? 1 : -1).slice(0, 8).map(x => `<div class="line"><div class="t"><b>${esc(x.title)}</b><small>${esc(weekday(new Date(x.start)))} ${hm(x.start)}</small></div><span style="font-size:14px;font-weight:600;color:${x.s === 'a' ? 'var(--bad)' : 'var(--late)'}">${x.s === 'a' ? 'חסר/ה' : 'איחור'}</span></div>`).join('');
+  const sh = openSheet(`<div class="sh-head"><div class="t"><h2>${isNew ? 'חניך/ה חדש/ה' : esc(fullName(t))}</h2></div><button class="xbtn" data-act="close" aria-label="סגור">${ic('close', 18)}</button></div>
+    <div class="sh-body">
+      <label class="field"><span>שם פרטי</span><input type="text" id="tFirst" value="${esc(t.first)}" autocomplete="off"></label>
+      <label class="field"><span>שם משפחה</span><input type="text" id="tLast" value="${esc(t.last)}" autocomplete="off"></label>
+      <div class="field"><span>מגדר (לניסוח נכון של ההודעות)</span><div class="seg" id="tG"><button data-g="m" class="${g === 'm' ? 'on' : ''}">זכר</button><button data-g="f" class="${g === 'f' ? 'on' : ''}">נקבה</button></div></div>
+      ${isNew ? '' : `<div class="line" style="margin-top:8px"><div class="t"><b>פעיל/ה</b><small>מי שלא פעיל לא מופיע בסימון</small></div><label class="sw"><input type="checkbox" id="tAct" ${t.active ? 'checked' : ''}><i></i></label></div>`}
+      ${miss ? `<div class="grp" style="margin-top:8px">חיסורים ואיחורים השבוע</div>${miss}` : ''}
+    </div>
+    <div class="sh-foot">${isNew ? '' : `<button class="btn danger" data-x="del" style="flex:0 0 auto">${ic('trash', 18)}</button>`}<button class="btn primary" data-x="save">${isNew ? 'הוספה' : 'שמירה'}</button></div>`);
+  sh.el.addEventListener('click', async e => {
+    const gb = e.target.closest('[data-g]');
+    if (gb) { g = gb.dataset.g; $$('#tG button', sh.el).forEach(b => b.classList.toggle('on', b === gb)); return; }
+    const x = e.target.closest('[data-x]'); if (!x) return;
+    let list = S.trainees.map(o => ({ ...o }));
+    if (x.dataset.x === 'del') {
+      if (!await confirmBox({ title: `למחוק את ${fullName(t)}?`, text: 'נתוני הנוכחות הקודמים נשמרים. אם זה זמני, עדיף לסמן "לא פעיל".', ok: 'מחק', danger: true })) return;
+      list = list.filter(o => o.id !== t.id);
+    } else {
+      const first = $('#tFirst', sh.el).value.trim(), last = $('#tLast', sh.el).value.trim();
+      if (!first) { toast('חסר שם פרטי', 'err'); return; }
+      const upd = { id: t.id, first, last, gender: g, active: isNew ? true : $('#tAct', sh.el).checked };
+      list = isNew ? [...list, upd] : list.map(o => o.id === t.id ? upd : o);
+    }
+    await withBusy(x, async () => {
+      try { const r = await API.call('saveTrainees', { list }); S.trainees = r; store.set('trainees', r); sh.close(); render(); toast('נשמר'); }
+      catch (err) { toast(err.message, 'err'); }
+    })();
+  });
+}
+
+/* ═════════ BOT ═════════ */
+const BOT_STATES = {
+  authorized: ['ok', 'מחובר לוואטסאפ'], notAuthorized: ['bad', 'לא מחובר – צריך לסרוק QR'], blocked: ['bad', 'המספר נחסם בוואטסאפ'],
+  sleepMode: ['warn', 'מצב שינה – פתח וואטסאפ בטלפון של הבוט'], starting: ['warn', 'מתחבר…'], yellowCard: ['warn', 'אזהרה מוואטסאפ – שולחים יותר מדי'],
+  notSet: ['', 'לא מחובר'],
+};
+function panelBot() {
+  const c = cfg();
+  return { title: 'בוט', sub: (S.demo ? 'הדגמה · ' : '') + esc(c.groupName || 'וואטסאפ'), html: botBody() };
+}
+function botBody() {
+  const c = cfg(), on = !!c.alertsOn, min = +c.alertMin || 5;
+  const head = '';
+  if (!c.hasBot || !c.groupId) {
+    return head + `<section class="box"><h3>חיבור בוט לקבוצה</h3><div class="hint" style="margin:4px 0 14px;font-size:15px">הבוט שולח לקבוצת החניכים תזכורת ${min} דקות לפני כל משבצת (בלי ארוחות והפסקות), ומעביר הודעות שתנסח מכאן.</div>
+      <button class="btn primary block" data-act="bot-wizard">${c.hasBot ? 'להמשיך בחיבור' : 'חיבור בוט'}</button></section>
+      <section class="box"><h3>הודעה לקבוצה</h3><div class="hint" style="margin:4px 0 12px">אפשר לנסח ולהעתיק גם בלי בוט.</div><button class="btn block" data-act="compose">${ic('pen', 18)} הודעה חדשה</button></section>`;
+  }
+  const st = S.botState;
+  const [cls, label] = !st ? ['', 'בודק…'] : st.startsWith('error:') ? ['bad', st.slice(6)] : (BOT_STATES[st] || ['warn', st]);
+  const h = S.ping && S.ping.health;
+  const stale = h && h.lastTick && Date.now() - h.lastTick > 20 * 60000;
+  let up = '';
+  if (!S.upcoming) up = '<div class="skel" style="margin:6px 0;height:50px"></div>';
+  else if (S.upcoming.error) up = `<div class="hint">${esc(S.upcoming.error)}</div>`;
+  else {
+    const now = Date.now();
+    const list = S.upcoming.filter(e => +new Date(e.start) > now).slice(0, 8);
+    up = list.length ? list.map(e => `<div class="line"><div class="t"><b>${esc(e.title)}</b><small>${sameDay(new Date(e.start), new Date()) ? '' : 'מחר '}${hm(e.start)} · ${!e.requires ? 'ארוחה/הפסקה, בלי התראה' : !on ? 'ההתראות כבויות' : e.muted ? 'מושתק' : 'התראה ב-' + hm(+new Date(e.start) - alertMinOf(e) * 60000)}</small></div>
+      ${e.requires ? `<button class="xbtn" style="${on && !e.muted ? 'background:var(--gsoft);color:var(--green)' : ''}" data-act="mute" data-key="${esc(e.key)}" aria-label="${e.muted ? 'הפעלת התראה' : 'השתקה'}">${ic(e.muted ? 'bellOff' : 'bell', 18)}</button>` : `<span style="color:var(--faint)">${ic('meal', 18)}</span>`}</div>`).join('') : '<div class="hint">אין משבצות ב-24 השעות הקרובות</div>';
+  }
+  const log = S.log == null ? '<div class="skel" style="margin:6px 0;height:50px"></div>' : !S.log.length ? '<div class="hint">עוד לא נשלחו הודעות</div>' :
+    S.log.slice(0, 8).map(l => `<div class="log-item"><div class="meta"><span>${esc(l.kind === 'AI' ? 'הודעה' : l.kind)}</span><span dir="ltr">${esc(hm(l.time))} · ${esc(new Date(l.time).toLocaleDateString('he-IL'))}</span></div><p>${esc(l.text)}</p><div class="meta" style="margin:3px 0 0"><span>${esc(l.result)}</span></div></div>`).join('');
+  return head + `
+  ${stale ? `<div class="note err">${ic('bellOff', 18)}<div><b>ההתראות האוטומטיות לא רצות</b><div>הבדיקה האחרונה הייתה ${ago(h.lastTick)}. בהגדרות, תחת "גיבוי להתראות", יש קישור לשירות חינמי שמפעיל אותן כל דקה.</div></div></div>` : ''}
+  <section class="box">
+    <div class="line" style="padding-top:0"><span class="dot ${cls}"></span><div class="t"><b>${esc(label)}</b><small>שולח ל: ${esc(c.groupName)}${h && h.lastTick ? ` · בדיקה אחרונה ${ago(h.lastTick)}` : ''}</small></div></div>
+    <div class="row" style="margin-top:4px"><button class="btn sm" data-act="bot-test">הודעת בדיקה</button><button class="btn sm" data-act="bot-wizard">החלפת קבוצה</button><button class="btn sm" data-act="bot-off" style="flex:none">ניתוק</button></div>
+  </section>
+  <section class="box">
+    <h3>תזכורות לפני משבצת</h3>
+    <div class="line"><div class="t"><b>שליחה אוטומטית</b><small>ארוחות והפסקות מדולגות</small></div><label class="sw"><input type="checkbox" data-change="alerts" ${on ? 'checked' : ''}><i></i></label></div>
+    <div class="line"><div class="t"><b>כמה דקות לפני</b><small>אפשר לשנות גם לכל משבצת בנפרד</small></div>${alertSeg('alert-def', min)}</div>
+    <details><summary>נוסח התזכורת</summary><div>
+      <textarea id="tplTxt" style="min-height:90px;background:var(--card)">${esc(c.alertTemplate || DEF_TEMPLATE)}</textarea>
+      <div class="hint">משתנים: <code>{משבצת}</code> <code>{שעה}</code> <code>{מיקום}</code> <code>{דקות}</code></div>
+      <div class="row" style="margin-top:10px"><button class="btn sm" data-act="tpl-reset" style="background:var(--card)">ברירת מחדל</button><button class="btn sm primary" data-act="tpl-save">שמירה</button></div></div></details>
+    <div class="grp" style="font-size:17px;margin-top:6px">הקרובות</div>${up}
+  </section>
+  <section class="box"><h3>הודעה לקבוצה</h3><div class="hint" style="margin:4px 0 12px">כותבים בקצרה מה רוצים להגיד, והבוט מנסח לפי הלו״ז והנוכחות. שום דבר לא נשלח בלי אישור.</div>
+    <button class="btn primary block" data-act="compose">${ic('pen', 18)} הודעה חדשה</button></section>
+  <section class="box"><h3>נשלחו לאחרונה</h3>${log}</section>`;
+}
+function openBotWizard() {
+  const c = cfg();
+  let step = c.hasBot ? 'qr' : 'creds', poll = null, alive = true;
+  const sh = openSheet(`<div class="sh-head"><div class="t"><h2>חיבור בוט</h2><p id="wzSub"></p></div><button class="xbtn" data-act="close" aria-label="סגור">${ic('close', 18)}</button></div>
+    <div class="steps" id="wzSteps"></div><div class="sh-body" id="wzBody"></div>`, { onClose: () => { alive = false; clearTimeout(poll); refreshAll(); } });
+  const B = () => $('#wzBody', sh.el);
+  const setStep = s => {
+    step = s; clearTimeout(poll);
+    const idx = { creds: 0, qr: 1, group: 2, done: 3 }[s];
+    $('#wzSteps', sh.el).innerHTML = [0, 1, 2].map(i => `<i class="${i <= Math.min(idx, 2) ? 'on' : ''}"></i>`).join('');
+    $('#wzSub', sh.el).textContent = ['שלב 1 מתוך 3 · יצירת בוט', 'שלב 2 מתוך 3 · סריקת QR', 'שלב 3 מתוך 3 · בחירת קבוצה', 'מוכן'][idx];
+    ({ creds: drawCreds, qr: drawQr, group: drawGroup, done: drawDone })[s]();
+  };
+  function drawCreds() {
+    B().innerHTML = `<p style="color:var(--ink2);margin-bottom:8px">הבוט עובד דרך <b>Green-API</b>, שהוא חינמי לקבוצה אחת. פותחים חשבון פעם אחת ומעתיקים לכאן 3 ערכים.</p>
+      <ol style="padding-inline-start:20px;color:var(--ink2);line-height:1.7"><li>נכנסים ל-Green-API ונרשמים.</li><li><b>Create instance</b>, ובוחרים <b>Developer</b>.</li><li>מעתיקים מהמסך של ה-instance:</li></ol>
+      <a class="btn block" href="https://console.green-api.com" target="_blank" rel="noopener" style="margin:6px 0 4px;text-decoration:none">${ic('ext', 18)} לאתר של Green-API</a>
+      <label class="field"><span>idInstance</span><input type="text" id="wId" dir="ltr" inputmode="numeric" autocomplete="off" placeholder="7103123456" value="${esc(c.gaId || '')}"></label>
+      <label class="field"><span>apiTokenInstance</span><input type="password" id="wTok" dir="ltr" autocomplete="off"></label>
+      <label class="field"><span>apiUrl</span><input type="url" id="wUrl" dir="ltr" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(c.gaUrl || 'https://api.green-api.com')}"></label>
+      <div class="hint">אפשר גם להדביק בשדה הראשון קישור API מלא מהדוגמאות של Green-API, וכל השדות יתמלאו.</div>
+      <button class="btn primary block" data-x="save" style="margin-top:14px">המשך</button>`;
+  }
+  function drawQr() {
+    B().innerHTML = `<div style="text-align:center"><div class="qr" id="wQr"><span class="hint">טוען…</span></div>
+      <b style="font-size:17px">סורקים מהטלפון של מספר הבוט</b>
+      <ol style="text-align:right;padding-inline-start:20px;color:var(--ink2);line-height:1.7;margin-top:8px">
+        <li>פותחים וואטסאפ בטלפון שישמש כבוט (עדיף מספר נפרד).</li><li>הגדרות ← <b>מכשירים מקושרים</b> ← <b>קישור מכשיר</b>.</li><li>מכוונים את המצלמה לקוד. הוא מתחלף כל 20 שניות ומתרענן כאן לבד.</li></ol>
+      <button class="btn sm" data-x="back" style="margin-top:6px">חזרה לפרטים</button></div>`;
+    const tick = async () => {
+      if (!alive || step !== 'qr') return;
+      try {
+        const r = await API.call('botQr');
+        if (!alive || step !== 'qr') return;
+        if (r.type === 'alreadyLogged' || r.state === 'authorized') { haptic(20); toast('הבוט מחובר'); setStep('group'); return; }
+        const box = $('#wQr', sh.el);
+        if (box && r.type === 'qrCode') box.innerHTML = `<img alt="QR לחיבור הבוט" src="${r.demoSvg ? r.demoSvg : 'data:image/png;base64,' + esc(r.message)}">`;
+        else if (box && r.type === 'error') box.innerHTML = `<span class="hint" style="padding:16px">${esc(r.message || 'שגיאה')}</span>`;
+      } catch (e) { const box = $('#wQr', sh.el); if (box) box.innerHTML = `<span class="hint" style="padding:16px">${esc(e.message)}</span>`; }
+      poll = setTimeout(tick, S.demo ? 1500 : 3000);
+    };
+    tick();
+  }
+  async function drawGroup() {
+    B().innerHTML = `<div class="hint" style="margin:0 0 10px">מספר הבוט צריך כבר להיות בקבוצת החניכים. בוחרים אותה:</div><div id="wGroups"><div class="skel" style="margin:0 0 8px"></div><div class="skel" style="margin:0"></div></div><button class="btn sm block" data-x="reload" style="margin-top:10px">${ic('refresh', 16)} רענון הרשימה</button>`;
+    try {
+      const gs = await API.call('groups');
+      if (!alive) return;
+      $('#wGroups', sh.el).innerHTML = gs.length ? gs.map((g, i) => `<button class="pick ${g.id === cfg().groupId ? 'on' : ''}" data-x="pick" data-i="${i}">${ic('users', 20)}<span style="flex:1">${esc(g.name)}</span></button>`).join('') : '<div class="empty">לא נמצאו קבוצות. הוסף את מספר הבוט לקבוצה וחכה דקה-שתיים.</div>';
+      B()._groups = gs;
+    } catch (e) { $('#wGroups', sh.el).innerHTML = `<div class="note err" style="margin:0">${esc(e.message)}</div>`; }
+  }
+  function drawDone() {
+    B().innerHTML = `<div style="text-align:center;padding:20px 0"><div style="width:64px;height:64px;border-radius:18px;background:var(--okbg);color:var(--ok);display:grid;place-items:center;margin:0 auto 14px">${ic('check', 34, 2.4)}</div>
+      <h2 style="font-family:var(--serif);font-size:26px;font-weight:500">הבוט מחובר</h2><p class="hint" style="font-size:15.5px">מעכשיו הוא שולח ל"${esc(cfg().groupName)}" תזכורת ${+cfg().alertMin || 5} דקות לפני כל משבצת.</p>
+      <button class="btn primary block" data-x="test" style="margin-top:16px">${ic('send', 18)} הודעת בדיקה</button><button class="btn block" data-x="close" style="margin-top:10px">סיום</button></div>`;
+  }
+  sh.el.addEventListener('click', async e => {
+    const x = e.target.closest('[data-x]'); if (!x) return;
+    const k = x.dataset.x;
+    if (k === 'save') {
+      const idv = $('#wId', sh.el).value.trim();
+      const payload = /waInstance/.test(idv) ? { paste: idv } : { gaId: idv, gaToken: $('#wTok', sh.el).value.trim(), gaUrl: $('#wUrl', sh.el).value.trim() };
+      if (!payload.paste && (!payload.gaId || (!payload.gaToken && !c.hasBot))) { toast('חסר idInstance או apiTokenInstance', 'err'); return; }
+      await withBusy(x, async () => {
+        try { const r = await API.call('botSave', payload); S.ping = { ...(S.ping || {}), settings: r.settings }; setStep(r.state === 'authorized' ? 'group' : 'qr'); }
+        catch (err) { toast(err.message, 'err'); }
+      })();
+    }
+    if (k === 'back') setStep('creds');
+    if (k === 'reload') drawGroup();
+    if (k === 'pick') {
+      const g = B()._groups[+x.dataset.i];
+      try { const s = await API.call('botGroup', { id: g.id, name: g.name }); S.ping = { ...(S.ping || {}), settings: s }; setStep('done'); }
+      catch (err) { toast(err.message, 'err'); }
+    }
+    if (k === 'test') withBusy(x, async () => { try { await API.call('testBot'); toast(S.demo ? 'הדגמה: נרשם, לא נשלח באמת' : 'נשלח, בדוק בקבוצה'); } catch (err) { toast(err.message, 'err'); } })();
+    if (k === 'close') sh.close();
+  });
+  setStep(step);
+}
+
+/* ═════════ SETTINGS ═════════ */
+function panelSettings() { return { title: 'הגדרות', sub: S.demo ? 'הדגמה' : '', html: settingsBody() }; }
+function calStatusHTML() {
+  const st = S.calStatus;
+  if (!st) return `<div class="line" style="padding-top:4px"><span class="dot"></span><div class="t"><b>בודק סנכרון…</b><small>&nbsp;</small></div></div>`;
+  if (!st.ok) return `<div class="line" style="padding-top:4px"><span class="dot bad"></span><div class="t"><b>לא מסונכרן</b><small>${esc(st.error || 'שגיאה')}</small></div><button class="btn sm" data-act="cal-check">בדיקה</button></div>`;
+  return `<div class="line" style="padding-top:4px"><span class="dot ok"></span><div class="t"><b>מסונכרן · ${esc(st.name)}</b><small>עודכן ${ago(st.fetchedAt)} · ${st.upcoming} משבצות בחודש הקרוב</small></div><button class="btn sm" data-act="cal-check">בדיקה</button></div>`;
+}
+function settingsBody() {
+  const c = cfg(), p = S.ping || {};
+  const tickUrl = p.tickUrlPath ? location.origin + p.tickUrlPath : '';
+  const h = p.health;
+  return `${S.demo && FRAMED ? '<div class="note info">זו תצוגה מקדימה עם נתונים לדוגמה. כדי לחבר את היומן והבוט, מעלים את התיקייה ל-Netlify לפי ה-README.</div>' : ''}
+  <section class="box">
+    <h3>יומן</h3>
+    ${calStatusHTML()}
+    <div class="hint" style="margin-top:2px">המשבצות נטענות מיומן המכינה. שינויים ביומן מופיעים כאן תוך דקה.</div>
+  </section>
+  <section class="box">
+    <h3>התראות לקבוצה</h3>
+    <div class="hint" style="margin:2px 0 10px">${c.alertsOn ? 'כמה זמן לפני כל משבצת הבוט שולח התראה. כדי לשנות משבצת אחת: לחיצה ארוכה עליה בלו״ז.' : 'ההתראות כבויות כרגע (אפשר להפעיל בחלונית הבוט).'}</div>
+    ${alertSeg('alert-def', +c.alertMin || 5).replace('seg aseg', 'seg aseg wide')}
+  </section>
+  <section class="box">
+    <h3>התעלמות בנוכחות</h3>
+    <div class="hint" style="margin:0">משבצת שהשם שלה מכיל אחת מהמילים האלה לא דורשת נוכחות ולא מקבלת תזכורת. אירועים של כל היום אף פעם לא דורשים נוכחות.</div>
+    <label class="field"><textarea id="fSkip" style="min-height:76px">${esc(c.skipWords || DEF_SKIP)}</textarea></label>
+    <button class="btn sm" data-act="save-skip" style="margin-top:10px">שמירה</button>
+  </section>
+  <section class="box">
+    <h3>הודעות</h3>
+    <label class="field"><span>חתימה בסוף הודעות (לא חובה)</span><input type="text" id="fSig" value="${esc(c.signature || '')}" placeholder="למשל: צוות המכינה"></label>
+    <button class="btn sm" data-act="save-sig" style="margin-top:10px">שמירה</button>
+    <div class="line" style="margin-top:8px"><span class="dot ${p.ai ? 'ok' : 'warn'}"></span><div class="t"><b>ניסוח הודעות</b><small>${p.ai ? 'פועל' : 'עוד לא פעיל. ב-Netlify: Project configuration ← AI ← Enable, ואז פרסום מחדש'}</small></div></div>
+  </section>
+  ${!S.demo ? `<section class="box">
+    <h3>אבטחה</h3>
+    <label class="field"><span>סיסמה חדשה</span><input type="password" id="fPw" autocomplete="new-password" minlength="6"></label>
+    <div class="row" style="margin-top:10px"><button class="btn sm" data-act="change-pw">שינוי סיסמה</button><button class="btn sm" data-act="logout">התנתקות מהמכשיר</button></div>
+    <div class="hint">שינוי סיסמה מנתק את כל שאר המכשירים.</div>
+  </section>
+  <section class="box">
+    <details style="margin:0;background:none;border:0"><summary style="padding:0;font-family:var(--serif);font-size:19px;font-weight:500">גיבוי להתראות</summary><div style="padding:10px 0 0">
+      <p>הבדיקה האוטומטית רצה ב-Netlify כל דקה.${h && h.lastTick ? ` הבדיקה האחרונה: <b>${ago(h.lastTick)}</b>.` : ''} אם היא לא רצה, פותחים חשבון חינמי ב-<a href="https://cron-job.org" target="_blank" rel="noopener">cron-job.org</a> ויוצרים משימה "Every minute" עם הקישור הזה. את הקישור שומרים בסוד:</p>
+      <div class="row" style="flex-wrap:nowrap;margin-top:8px"><input type="text" dir="ltr" readonly value="${esc(tickUrl)}" style="font-size:13px"><button class="btn sm" data-act="copy-tick" style="flex:none">${ic('copy', 16)}</button></div></div></details>
+  </section>` : ''}
+  <section class="box">
+    <h3>טיפים</h3>
+    <details><summary><span class="n">1</span>רענון</summary><div>מושכים את המסך למטה מלמעלה. הנתונים מתרעננים גם לבד כשחוזרים לאפליקציה.</div></details>
+    <details><summary><span class="n">2</span>כפתורים</summary><div>למעלה: הגדרות, חניכים ו-+ לנוכחות בלי משבצת. למטה: עיפרון להודעה לקבוצה, בוט, ו"היום" שמחזיר לעכשיו.</div></details>
+    <details><summary><span class="n">3</span>נוכחות בלי משבצת</summary><div>ה-+ שבמסך הלו״ז פותח רישום נוכחות חופשי, למשל למפקד או לטיול.</div></details>
+    <details><summary><span class="n">4</span>התקנה בטלפון</summary><div><b>אייפון:</b> ב-Safari ← שיתוף ← <b>הוסף למסך הבית</b>. <b>אנדרואיד:</b> ב-Chrome ← ⋮ ← <b>התקן אפליקציה</b>.</div></details>
+    ${S.demo ? '<button class="btn sm block" data-act="demo-reset" style="margin-top:12px">איפוס נתוני ההדגמה</button>' : ''}
+    <div class="hint" style="text-align:center;margin-top:12px">צאשי · גרסה ${VERSION}</div>
+  </section>`;
+}
+async function saveSettings(patch, msg = 'נשמר') {
+  const r = await API.call('saveSettings', { patch });
+  S.ping = { ...(S.ping || {}), settings: r.settings }; store.set('ping', S.ping);
+  if (msg) toast(msg);
+  return r;
+}
+
+/* ═════════ actions ═════════ */
+const ACTS = {
+  tab: el => openPanel(el.dataset.tab),
+  close: () => { const t = topSheet(); if (t) t.close(); },
+  refresh: () => refreshAll(),
+  nav: el => openPanel(el.dataset.to),
+  'cal-check': el => withBusy(el, () => loadCalStatus(true))(),
+  now: () => {
+    STACK.slice().forEach(x => x.close());
+    haptic(6);
+    goToDay(dayStart(new Date()));
+  },
+  'sel-day': el => { const d = dayStart(new Date(+el.dataset.t)); if (d.getTime() === S.day.getTime()) return; haptic(5); goToDay(d); },
+  adhoc: () => openAdhoc(),
+  compose: () => openCompose(),
+  'open-ev': el => openAttendance(el.dataset.key),
+  'ev-opts': el => openEventOpts(el.dataset.key),
+  /* ✓ in the attendance sheet: send what's marked right now, then close */
+  'att-done': async el => {
+    const A = S.cur; if (!A) return;
+    haptic(10); el.classList.add('busy');
+    if (A.timer) { clearTimeout(A.timer); A.timer = null; }
+    if (store.get('pending', {})[A.ev.key]) await doSave(A);
+    const ok = A.state !== 'error';
+    if (S.cur === A) A.sheet.close();
+    toast(ok ? 'הנוכחות נשמרה' : 'אין חיבור. הנוכחות שמורה בטלפון ותישלח לבד', ok ? '' : 'err');
+  },
+  'att-sort': () => {
+    const A = S.cur; if (!A) return;
+    A.sort = A.sort === 'last' ? 'random' : 'last';
+    if (A.sort === 'random') A.rank = shuffleRank(S.trainees.map(t => t.id)); // a fresh shuffle every time
+    store.set('attSort', A.sort); haptic(4); renderAttList();
+  },
+  aud: el => { if (!S.cur) return; S.cur.audience = el.dataset.v; renderAtt(); queueSave(); },
+  mark: el => setMark(el.closest('.tr').dataset.id, el.dataset.s),
+  'mark-more': el => openMarkMore(el.closest('.tr').dataset.id),
+  'rest-present': () => {
+    const A = S.cur; if (!A) return;
+    attPeople(A).exp.forEach(t => { const m = A.marks[t.id]; if (!m || !['p', 'a', 'l', 'e'].includes(m.s)) A.marks[t.id] = { ...(m || {}), s: 'p' }; });
+    A.dirty = true; haptic(15); renderAtt(); queueSave();
+  },
+  'absent-msg': () => openAbsentMsg(),
+  'p-open': el => editTrainee(el.dataset.id),
+  'p-add': () => editTrainee(null),
+  'p-filter': el => { S.pFilter = el.dataset.v; render(); },
+  'p-sort': () => { S.pSort = S.pSort === 'abs' ? 'name' : 'abs'; render(); },
+  'kis-pick': el => {
+    const g = el.dataset.g, week = wkey(new Date()), cur = (S.kis[week] || {})[g];
+    const items = [{ id: '', name: 'ללא' }, ...S.trainees.filter(t => t.active && t.gender === g).sort(byFirst).map(t => ({ id: t.id, name: fullName(t) }))];
+    openPicker(g === 'm' ? 'מי הבן בכיסופים?' : 'מי הבת בכיסופים?', items, cur || '', async it => {
+      try { S.kis = await API.call('setKisufim', { week, [g]: it.id || null }); store.set('kis', S.kis); render(); toast(it.id ? `${it.name} בכיסופים` : 'נוקה'); }
+      catch (e) { toast(e.message, 'err'); }
+    });
+  },
+  'bot-wizard': () => openBotWizard(),
+  'bot-test': async el => {
+    if (!await confirmBox({ title: 'לשלוח הודעת בדיקה לקבוצה?', text: 'בדיקה: הבוט של אפליקציית הנוכחות מחובר לקבוצה', ok: 'שלח' })) return;
+    withBusy(el, async () => { try { await API.call('testBot'); toast(S.demo ? 'הדגמה: נרשם, לא נשלח באמת' : 'נשלח, בדוק בקבוצה'); loadBot(); } catch (e) { toast(e.message, 'err'); } })();
+  },
+  'bot-off': async () => {
+    if (!await confirmBox({ title: 'לנתק את הבוט?', text: 'התזכורות יפסיקו. אפשר לחבר שוב בכל רגע.', ok: 'ניתוק', danger: true })) return;
+    try { const s = await API.call('botDisconnect'); S.ping = { ...(S.ping || {}), settings: s }; S.botState = null; render(); toast('הבוט נותק'); } catch (e) { toast(e.message, 'err'); }
+  },
+  'alert-def': async el => {
+    const v = +el.dataset.v, prev = +cfg().alertMin || 5;
+    if (v === prev) return;
+    S.ping = { ...(S.ping || {}), settings: { ...cfg(), alertMin: v } }; haptic(4); render();
+    try { await saveSettings({ alertMin: v }, `התראה ${minTxt(v)} לפני כל משבצת`); } catch (e) { S.ping.settings.alertMin = prev; render(); toast(e.message, 'err'); }
+  },
+  'tpl-save': el => withBusy(el, async () => { try { await saveSettings({ alertTemplate: $('#tplTxt').value }); } catch (e) { toast(e.message, 'err'); } })(),
+  'tpl-reset': () => { $('#tplTxt').value = DEF_TEMPLATE; },
+  mute: async el => {
+    const key = el.dataset.key, ev = Array.isArray(S.upcoming) && S.upcoming.find(e => e.key === key); if (!ev) return;
+    try { await API.call('setFlag', { key, field: 'muted', value: !ev.muted }); ev.muted = !ev.muted; const e2 = S.events.find(e => e.key === key); if (e2) e2.muted = ev.muted; haptic(); render(); toast(ev.muted ? 'התזכורת הושתקה' : 'התזכורת הופעלה'); }
+    catch (e) { toast(e.message, 'err'); }
+  },
+  'save-skip': el => withBusy(el, async () => { try { await saveSettings({ skipWords: $('#fSkip').value }); S.eventsDay = null; loadEvents(true); } catch (e) { toast(e.message, 'err'); } })(),
+  'save-sig': el => withBusy(el, async () => { try { await saveSettings({ signature: $('#fSig').value }); } catch (e) { toast(e.message, 'err'); } })(),
+  'change-pw': el => withBusy(el, async () => {
+    const v = $('#fPw').value; if (v.length < 6) { toast('לפחות 6 תווים', 'err'); return; }
+    try { const r = await API.call('changePw', { newPw: v }); S.token = r.token; store.set('token', r.token); $('#fPw').value = ''; toast('הסיסמה שונתה'); } catch (e) { toast(e.message, 'err'); }
+  })(),
+  logout: async () => { if (await confirmBox({ title: 'להתנתק מהמכשיר הזה?', ok: 'התנתקות', danger: true })) logout(false); },
+  'copy-tick': async () => toast(await copyText(location.origin + (S.ping || {}).tickUrlPath) ? 'הועתק' : 'לא הצלחתי להעתיק'),
+  'demo-reset': async () => {
+    if (!await confirmBox({ title: 'לאפס את נתוני ההדגמה?', ok: 'איפוס', danger: true })) return;
+    store.del('demo'); store.del('pending'); Demo.init(); S.trainees = seedTrainees(); S.events = []; S.eventsDay = null; S.week = null; S.log = null; refreshAll();
+  },
+  'gate-retry': () => showGate(),
+  'gate-demo': () => { S.demo = true; Demo.init(); enterApp(); },
+};
+
+/* ═════════ wiring ═════════ */
+let lpTimer = null, lpFired = false, lpX = 0, lpY = 0;
+document.addEventListener('pointerdown', e => {
+  const c = e.target.closest('.card[data-key]'); lpFired = false;
+  if (!c) return;
+  lpX = e.clientX; lpY = e.clientY;
+  lpTimer = setTimeout(() => { lpFired = true; haptic(18); openEventOpts(c.dataset.key); }, 520);
+});
+document.addEventListener('pointermove', e => { if (lpTimer && Math.hypot(e.clientX - lpX, e.clientY - lpY) > 8) { clearTimeout(lpTimer); lpTimer = null; } });
+['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { clearTimeout(lpTimer); lpTimer = null; }));
+document.addEventListener('contextmenu', e => { if (e.target.closest('.card,#bottombar,.caps')) e.preventDefault(); });
+document.addEventListener('click', e => {
+  if (lpFired) { lpFired = false; e.preventDefault(); e.stopPropagation(); return; }
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const fn = ACTS[el.dataset.act]; if (fn) { e.preventDefault(); fn(el, e); }
+}, true);
+document.addEventListener('input', e => {
+  const el = e.target.closest('[data-input]'); if (!el) return;
+  if (el.dataset.input === 'att-q' && S.cur) { S.cur.q = el.value; renderAttList(); }
+  if (el.dataset.input === 'p-q') { S.pQ = el.value; const box = $('#pList'); if (box) box.innerHTML = peopleList().html; }
+});
+document.addEventListener('change', async e => {
+  const el = e.target.closest('[data-change]'); if (!el) return;
+  if (el.dataset.change === 'alerts') {
+    try { await saveSettings({ alertsOn: el.checked }, el.checked ? 'התזכורות הופעלו' : 'התזכורות כובו'); render(); }
+    catch (err) { el.checked = !el.checked; toast(err.message, 'err'); }
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { const t = topSheet(); if (t) t.close(); } });
+window.addEventListener('online', () => { flushPending(); if (S.cur) queueSave(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !S.inApp) return;
+  if (wkey(S.day) !== wkey(new Date())) { S.day = dayStart(new Date()); S.scrolledFor = ''; }
+  refreshAll();
+});
+setInterval(() => {
+  if (document.hidden || STACK.length || (!S.token && !S.demo)) return;
+  if (S.tab === 'today' && !isEditing()) render();
+  if (Object.keys(store.get('pending', {})).length) flushPending();
+}, 30000);
+
+/* ═════════ big screens ═════════ */
+/* QR code: byte mode, error correction M, versions 1–10 (URLs up to ~200 chars) */
+function qrMatrix(text) {
+  const data = Array.from(new TextEncoder().encode(text));
+  const ECC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], BLK = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+  const rawMods = v => { let r = (16 * v + 128) * v + 64; if (v >= 2) { const a = Math.floor(v / 7) + 2; r -= (25 * a - 10) * a - 55; if (v >= 7) r -= 36; } return r; };
+  const capOf = v => Math.floor(rawMods(v) / 8) - ECC[v] * BLK[v];
+  let ver = 1;
+  while (ver <= 10 && 4 + (ver < 10 ? 8 : 16) + data.length * 8 > capOf(ver) * 8) ver++;
+  if (ver > 10) return null;
+  const cap = capOf(ver), bits = [];
+  const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+  put(4, 4); put(data.length, ver < 10 ? 8 : 16); data.forEach(b => put(b, 8));
+  put(0, Math.min(4, cap * 8 - bits.length)); put(0, (8 - bits.length % 8) % 8);
+  const cw = [];
+  for (let i = 0; i < bits.length; i += 8) cw.push(bits.slice(i, i + 8).reduce((a, b) => (a << 1) | b, 0));
+  for (let pad = 0xEC; cw.length < cap; pad ^= 0xEC ^ 0x11) cw.push(pad);
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; };
+  const deg = ECC[ver], div = new Array(deg).fill(0); div[deg - 1] = 1;
+  for (let i = 0, root = 1; i < deg; i++) { for (let j = 0; j < deg; j++) { div[j] = mul(div[j], root); if (j + 1 < deg) div[j] ^= div[j + 1]; } root = mul(root, 2); }
+  const rsRem = d => { const r = new Array(deg).fill(0); d.forEach(b => { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= mul(c, f); }); }); return r; };
+  const nb = BLK[ver], raw = Math.floor(rawMods(ver) / 8), nShort = nb - raw % nb, shortLen = Math.floor(raw / nb), blocks = [];
+  for (let i = 0, k = 0; i < nb; i++) {
+    const d = cw.slice(k, k + shortLen - deg + (i < nShort ? 0 : 1)); k += d.length;
+    const e = rsRem(d); if (i < nShort) d.push(0); blocks.push(d.concat(e));
+  }
+  const all = [];
+  for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - deg || j >= nShort) all.push(b[i]); });
+  const n = ver * 4 + 17, M = [...Array(n)].map(() => new Array(n).fill(false)), F = [...Array(n)].map(() => new Array(n).fill(false));
+  const set = (x, y, d) => { M[y][x] = d; F[y][x] = true; };
+  for (let i = 0; i < n; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  const finder = (cx, cy) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const x = cx + dx, y = cy + dy, d = Math.max(Math.abs(dx), Math.abs(dy)); if (x >= 0 && x < n && y >= 0 && y < n) set(x, y, d !== 2 && d !== 4); } };
+  finder(3, 3); finder(n - 4, 3); finder(3, n - 4);
+  if (ver > 1) {
+    const na = Math.floor(ver / 7) + 2, step = Math.ceil((ver * 4 + 4) / (na * 2 - 2)) * 2, pos = [6];
+    for (let q = n - 7; pos.length < na; q -= step) pos.splice(1, 0, q);
+    pos.forEach((a, i) => pos.forEach((b, j) => {
+      if ((i === 0 && j === 0) || (i === 0 && j === na - 1) || (i === na - 1 && j === 0)) return;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(a + dx, b + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }));
+  }
+  const format = mask => {
+    const d = mask; // ECC level M = 00
+    let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+    const b = ((d << 10) | r) ^ 0x5412, g = i => ((b >>> i) & 1) === 1;
+    for (let i = 0; i <= 5; i++) set(8, i, g(i));
+    set(8, 7, g(6)); set(8, 8, g(7)); set(7, 8, g(8));
+    for (let i = 9; i < 15; i++) set(14 - i, 8, g(i));
+    for (let i = 0; i < 8; i++) set(n - 1 - i, 8, g(i));
+    for (let i = 8; i < 15; i++) set(8, n - 15 + i, g(i));
+    set(8, n - 8, true);
+  };
+  format(0);
+  if (ver >= 7) {
+    let r = ver; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+    const b = (ver << 12) | r;
+    for (let i = 0; i < 18; i++) { const c = ((b >>> i) & 1) === 1, a = n - 11 + i % 3, z = Math.floor(i / 3); set(a, z, c); set(z, a, c); }
+  }
+  for (let right = n - 1, k = 0; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let v = 0; v < n; v++) for (let j = 0; j < 2; j++) {
+      const x = right - j, y = ((right + 1) & 2) === 0 ? n - 1 - v : v;
+      if (!F[y][x] && k < all.length * 8) { M[y][x] = ((all[k >>> 3] >>> (7 - (k & 7))) & 1) === 1; k++; }
+    }
+  }
+  const MASKS = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, x => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+    (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0,
+    (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+  const flip = m => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!F[y][x] && MASKS[m](x, y)) M[y][x] = !M[y][x]; };
+  const penalty = () => {
+    let p = 0;
+    for (let i = 0; i < n; i++) for (const line of [M[i], M.map(r => r[i])]) {
+      for (let j = 1, run = 1; j <= n; j++) { if (j < n && line[j] === line[j - 1]) run++; else { if (run >= 5) p += run - 2; run = 1; } }
+      const str = '0000' + line.map(b => (b ? 1 : 0)).join('') + '0000';
+      for (const pat of ['10111010000', '00001011101']) for (let at = str.indexOf(pat); at >= 0; at = str.indexOf(pat, at + 1)) p += 40;
+    }
+    for (let y = 0; y < n - 1; y++) for (let x = 0; x < n - 1; x++) { const c = M[y][x]; if (c === M[y][x + 1] && c === M[y + 1][x] && c === M[y + 1][x + 1]) p += 3; }
+    const dark = M.reduce((a, r) => a + r.filter(Boolean).length, 0);
+    return p + Math.floor(Math.abs(dark * 20 - n * n * 10) / (n * n)) * 10;
+  };
+  let best = 0, bestP = Infinity;
+  for (let m = 0; m < 8; m++) { flip(m); format(m); const pen = penalty(); if (pen < bestP) { bestP = pen; best = m; } flip(m); }
+  flip(best); format(best);
+  return M;
+}
+function qrSVG(text) {
+  const M = qrMatrix(text); if (!M) return '';
+  const n = M.length, q = 3; let d = '';
+  M.forEach((row, y) => row.forEach((on, x) => { if (on) d += `M${x + q} ${y + q}h1v1h-1z`; }));
+  return `<svg viewBox="0 0 ${n + 2 * q} ${n + 2 * q}" shape-rendering="crispEdges" role="img" aria-label="קוד QR לכתובת של צאשי"><rect width="100%" height="100%" fill="#fffcf5"/><path d="${d}" fill="#1c2620"/></svg>`;
+}
+function setupBigScreen() {
+  const mq = matchMedia('(min-width: 700px) and (min-height: 500px)');
+  const fill = () => {
+    const el = $('#bigscreen');
+    if (!mq.matches || el.dataset.ready) return;
+    el.dataset.ready = '1';
+    const url = location.origin + location.pathname.replace(/index\.html$/, '');
+    draw(url, false);
+    // show the address only when this really is the deployed site (our server answers), never in a preview
+    if (!FRAMED && /^https?:$/.test(location.protocol)) fetch('/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"action":"ping"}' })
+      .then(r => r.json()).then(j => { if (j && 'ok' in j) draw(url, true); }).catch(() => {});
+  };
+  const draw = (url, qr) => {
+    const el = $('#bigscreen');
+    el.innerHTML = `<div class="bs">
+      ${qr ? `<div class="bs-qr">${qrSVG(url)}</div>` : ''}
+      <div class="bs-txt">
+        <div class="wordmark">צאשי</div>
+        <h2>מחכה לכם בטלפון</h2>
+        <p>בנינו אותו במיוחד לטלפון, כדי שסימון נוכחות ייקח כמה שניות, ממש מהכיס. ${qr ? 'סרקו את הקוד עם המצלמה, והוא ייפתח אצלכם מיד.' : 'פתחו את הכתובת של האתר בטלפון, והכל יחכה לכם שם.'}</p>
+        ${qr ? `<div class="bs-link"><span dir="ltr">${esc(url.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</span><button class="btn sm" id="bsCopy">העתקת קישור</button></div>` : ''}
+        <p class="bs-hint">טיפ: בטלפון אפשר להוסיף את צאשי למסך הבית, כמו אפליקציה.</p>
+      </div>
+    </div>`;
+    const b = $('#bsCopy');
+    if (b) b.addEventListener('click', async () => { const ok = await copyText(url); b.textContent = ok ? 'הקישור הועתק' : 'לא הצלחתי להעתיק'; setTimeout(() => { b.textContent = 'העתקת קישור'; }, 2200); });
+  };
+  if (mq.addEventListener) mq.addEventListener('change', fill);
+  fill();
+}
+
+/* ═════════ boot ═════════ */
+setupBigScreen();
+$('#bbPen').innerHTML = ic('pen', 23); $('#bbBot').innerHTML = ic('bot', 24);
+try { Object.keys(localStorage).filter(k => k.startsWith('nc2.ev:') && k.slice(7) < dkey(addDays(new Date(), -14))).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+if (S.demo) { Demo.init(); S.kis = Demo.db.kis; enterApp(); }
+else if (S.token) enterApp();
+else showGate();
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !FRAMED) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
