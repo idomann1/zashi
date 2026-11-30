@@ -132,6 +132,8 @@ html.mode-adhoc .cal-head{z-index:60;pointer-events:none}
 .card.c-bad{background:var(--badbg);border-color:#e9cfc2}
 .card.c-late{background:var(--latebg);border-color:#e6d8b2}
 .card.c-skip{background:var(--paper);border:1px dashed var(--faint);padding:4px 12px;justify-content:center}
+.card.c-skip.k-ign{background:#f6ebc9;border:1px solid #e9d7a2}
+.card.c-skip.k-ign .g{color:#8a6d1f}.card.c-skip.k-ign .g b{color:#6f5612}
 .c-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .c-top h4{font-size:17px;font-weight:700;line-height:1.25;min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .c-ic{flex:none;color:var(--ink2);margin-top:1px}
@@ -543,6 +545,7 @@ const P = {
   boy: '<g fill="currentColor" stroke="none"><circle cx="12" cy="4.2" r="2.3"/><rect x="8.7" y="7.6" width="6.6" height="7.4" rx="1.6"/><rect x="9.4" y="13" width="2.3" height="8.4" rx="1"/><rect x="12.3" y="13" width="2.3" height="8.4" rx="1"/></g>',
   girl: '<g fill="currentColor" stroke="none"><circle cx="12" cy="4.2" r="2.3"/><path d="M10.3 7.6h3.4c.6 0 1.1.4 1.3.9l2.4 7.3H6.6L9 8.5c.2-.5.7-.9 1.3-.9z"/><rect x="9.9" y="15" width="1.9" height="6.4" rx=".9"/><rect x="12.2" y="15" width="1.9" height="6.4" rx=".9"/></g>',
   both: '<g fill="currentColor" stroke="none"><g transform="translate(-2.6 2.6) scale(.8)"><circle cx="12" cy="4.2" r="2.3"/><rect x="8.7" y="7.6" width="6.6" height="7.4" rx="1.6"/><rect x="9.4" y="13" width="2.3" height="8.4" rx="1"/><rect x="12.3" y="13" width="2.3" height="8.4" rx="1"/></g><g transform="translate(7.4 2.6) scale(.8)"><circle cx="12" cy="4.2" r="2.3"/><path d="M10.3 7.6h3.4c.6 0 1.1.4 1.3.9l2.4 7.3H6.6L9 8.5c.2-.5.7-.9 1.3-.9z"/><rect x="9.9" y="15" width="1.9" height="6.4" rx=".9"/><rect x="12.2" y="15" width="1.9" height="6.4" rx=".9"/></g></g>',
+  shower: '<path d="M4.5 21V9a5 5 0 0 1 10 0"/><path d="M10 9.5h9M11.5 9.5a3 3 0 0 1 6 0"/><path d="M11.6 13.4l-1 2.6M14.5 13.4v2.8M17.4 13.4l1 2.6M10.2 18.6l-.7 1.8M14.5 18.8v2M18.8 18.6l.7 1.8"/>',
   shuffle: '<path d="M3 7h3.5c2 0 3.2.9 4.3 2.6l2.4 4.8c1.1 1.7 2.3 2.6 4.3 2.6H21M3 17h3.5c1.4 0 2.4-.4 3.2-1.2M14.3 8.2c.8-.8 1.8-1.2 3.2-1.2H21M18 4l3 3-3 3M18 14l3 3-3 3"/>',
   sortaz: '<path d="M4 6h9M4 12h6M4 18h3M17 5v14M14 16l3 3 3-3"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
@@ -576,7 +579,7 @@ const DEMO_DAY = [
   ['10:15', 105, 'סדנת מנהיגות', 'כיתה 2'], ['12:00', 60, 'ארוחת צהריים', 'חדר אוכל'],
   ['13:00', 90, 'התנדבות בקהילה', 'מתנ״ס'], ['14:30', 30, 'הפסקת קפה', ''],
   ['15:00', 90, 'הכנה לצבא – כושר קרבי', 'מגרש'], ['16:30', 90, 'שיחת מחזור', 'מועדון'],
-  ['19:00', 60, 'ארוחת ערב', 'חדר אוכל'], ['20:30', 90, 'ערב גיבוש', 'מועדון'],
+  ['18:00', 60, 'התארגנות ומקלחות', ''], ['19:00', 60, 'ארוחת ערב', 'חדר אוכל'], ['20:30', 90, 'ערב גיבוש', 'מועדון'],
 ];
 const DEMO_SHABBAT = [
   ['09:30', 90, 'שיעור פרשת שבוע', 'מועדון'], ['12:00', 75, 'סעודת שבת', 'חדר אוכל'],
@@ -596,7 +599,7 @@ const Demo = {
   db: null,
   init() { this.db = store.get('demo', null); if (!this.db || this.db.v !== 4) { this.db = this.seed(); this.save(); } },
   save() { store.set('demo', this.db); },
-  skip(title) { const t = title.toLowerCase(); return String(this.db.settings.skipWords || '').split(/[,\n]/).map(w => w.trim().toLowerCase()).filter(Boolean).some(w => t.includes(w)); },
+  skip(title) { const t = title.toLowerCase(); return BUILTIN_BREAK.some(w => t.includes(w)) || String(this.db.settings.skipWords || '').split(/[,\n]/).map(w => w.trim().toLowerCase()).filter(Boolean).some(w => t.includes(w)); },
   dayEvents(day) {
     const list = day.getDay() === 6 ? DEMO_SHABBAT : DEMO_DAY;
     const out = list.map(([t, dur, title, loc], i) => {
@@ -1175,6 +1178,9 @@ function evClass(e, now) {
   return '';
 }
 const ALERT_OPTS = [5, 3, 1];
+/* slots without attendance: meals get knife & fork, getting ready / showers get a shower, words from the settings list are yellow */
+const BUILTIN_BREAK = ['ארוחת', 'ארוחה', 'סעודה', 'התארגנות', 'מקלחות', 'מקלחת'];
+const breakKind = e => { const t = e.title || ''; return /ארוח|סעוד/.test(t) ? 'meal' : /התארגנות|מקלח/.test(t) ? 'shower' : 'ign'; };
 const minTxt = m => m === 1 ? 'דקה' : m + ' דקות';
 const alertSeg = (act, cur, extra = '') => `<div class="seg aseg">${ALERT_OPTS.map(m => `<button class="${cur === m ? 'on' : ''}" data-act="${act}" data-v="${m}"${extra}>${m === 1 ? 'דקה' : m + ' דק׳'}</button>`).join('')}</div>`;
 const alertMinOf = e => e.alertMin || +cfg().alertMin || 5;
@@ -1220,7 +1226,10 @@ function cardHTML(it, startHour, H) {
   const right = `calc(var(--gut) + 6px + (100% - var(--gut) - 20px) * ${it.col} / ${it.ncol})`;
   const width = `calc((100% - var(--gut) - 20px) / ${it.ncol} - 6px)`;
   const style = `top:calc(${at} * var(--H) + 2px);height:max(${minH}px, calc(${dur} * var(--H) - 4px));right:${right};width:${width}`;
-  if (!e.requires) return `<button class="card c-skip${h < 24 ? ' micro' : ''}" style="${style}" data-act="ev-opts" data-key="${esc(e.key)}"><span class="g">${ic('meal', 15)}<b>${esc(e.title)}</b><span>· ${rng(e.start, e.end)}</span></span></button>`;
+  if (!e.requires) {
+    const kind = breakKind(e);
+    return `<button class="card c-skip k-${kind}${h < 24 ? ' micro' : ''}" style="${style}" data-act="ev-opts" data-key="${esc(e.key)}"><span class="g">${kind === 'ign' ? '' : ic(kind, 15)}<b>${esc(e.title)}</b><span>· ${rng(e.start, e.end)}</span></span></button>`;
+  }
   const k = e.att && e.att.counts;
   const icon = k ? `<span class="c-ic done">${ic('sqcheck', 24, 1.7)}</span>` : (e.muted && !e.adhoc) ? `<span class="c-ic">${ic('bellOff', 22)}</span>` : `<span class="c-ic">${ic('square', 24, 1.7)}</span>`;
   const cls = evClass(e, now), sub = evSub(e, now);
@@ -1625,7 +1634,7 @@ function openEventOpts(key) {
     return;
   }
   const sh = openSheet(`<div class="sh-head"><div class="t"><h2>${esc(ev.title)}</h2><p>${rng(ev.start, ev.end)}</p></div><button class="xbtn" data-act="close" aria-label="סגור">${ic('close', 18)}</button></div>
-    <div class="line"><div class="t"><b>דורש נוכחות</b><small>${ev.auto ? 'זוהתה כמשבצת רגילה' : 'זוהתה כארוחה / הפסקה'}${ev.override !== null ? ' · שונה ידנית' : ''}</small></div><label class="sw"><input type="checkbox" data-x="req" ${ev.requires ? 'checked' : ''}><i></i></label></div>
+    <div class="line"><div class="t"><b>דורש נוכחות</b><small>${ev.auto ? 'זוהתה כמשבצת רגילה' : { meal: 'זוהתה כארוחה', shower: 'זוהתה כהתארגנות', ign: 'מופיעה ברשימת ההתעלמות בהגדרות' }[breakKind(ev)]}${ev.override !== null ? ' · שונה ידנית' : ''}</small></div><label class="sw"><input type="checkbox" data-x="req" ${ev.requires ? 'checked' : ''}><i></i></label></div>
     <div class="line"><div class="t"><b>התראה בוואטסאפ</b><small>${!c.alertsOn ? 'ההתראות כבויות בחלונית הבוט' : `${minTxt(alertMinOf(ev))} לפני${ev.alertMin ? ' · שונה למשבצת הזו' : ''}`}</small></div><label class="sw"><input type="checkbox" data-x="alert" ${ev.requires && !ev.muted ? 'checked' : ''} ${ev.requires ? '' : 'disabled'}><i></i></label></div>
     ${ev.requires && c.alertsOn ? `<div class="line" id="evAlertRow"${ev.muted ? ' hidden' : ''}><div class="t"><b>מתי לשלוח</b><small>ברירת מחדל: ${minTxt(+c.alertMin || 5)}</small></div>${alertSeg('ev-alert', alertMinOf(ev), ` data-key="${esc(key)}"`)}</div>` : ''}
     ${ev.override !== null ? '<button class="btn sm block" data-x="auto" style="margin-top:6px">חזור לזיהוי אוטומטי</button>' : ''}
@@ -1830,8 +1839,8 @@ function botBody() {
   else {
     const now = Date.now();
     const list = S.upcoming.filter(e => +new Date(e.start) > now).slice(0, 8);
-    up = list.length ? list.map(e => `<div class="line"><div class="t"><b>${esc(e.title)}</b><small>${sameDay(new Date(e.start), new Date()) ? '' : 'מחר '}${hm(e.start)} · ${!e.requires ? 'ארוחה/הפסקה, בלי התראה' : !on ? 'ההתראות כבויות' : e.muted ? 'מושתק' : 'התראה ב-' + hm(+new Date(e.start) - alertMinOf(e) * 60000)}</small></div>
-      ${e.requires ? `<button class="xbtn" style="${on && !e.muted ? 'background:var(--gsoft);color:var(--green)' : ''}" data-act="mute" data-key="${esc(e.key)}" aria-label="${e.muted ? 'הפעלת התראה' : 'השתקה'}">${ic(e.muted ? 'bellOff' : 'bell', 18)}</button>` : `<span style="color:var(--faint)">${ic('meal', 18)}</span>`}</div>`).join('') : '<div class="hint">אין משבצות ב-24 השעות הקרובות</div>';
+    up = list.length ? list.map(e => `<div class="line"><div class="t"><b>${esc(e.title)}</b><small>${sameDay(new Date(e.start), new Date()) ? '' : 'מחר '}${hm(e.start)} · ${!e.requires ? 'בלי נוכחות ובלי התראה' : !on ? 'ההתראות כבויות' : e.muted ? 'מושתק' : 'התראה ב-' + hm(+new Date(e.start) - alertMinOf(e) * 60000)}</small></div>
+      ${e.requires ? `<button class="xbtn" style="${on && !e.muted ? 'background:var(--gsoft);color:var(--green)' : ''}" data-act="mute" data-key="${esc(e.key)}" aria-label="${e.muted ? 'הפעלת התראה' : 'השתקה'}">${ic(e.muted ? 'bellOff' : 'bell', 18)}</button>` : `<span style="color:var(--faint)">${breakKind(e) === 'ign' ? '' : ic(breakKind(e), 18)}</span>`}</div>`).join('') : '<div class="hint">אין משבצות ב-24 השעות הקרובות</div>';
   }
   const log = S.log == null ? '<div class="skel" style="margin:6px 0;height:50px"></div>' : !S.log.length ? '<div class="hint">עוד לא נשלחו הודעות</div>' :
     S.log.slice(0, 8).map(l => `<div class="log-item"><div class="meta"><span>${esc(l.kind === 'AI' ? 'הודעה' : l.kind)}</span><span dir="ltr">${esc(hm(l.time))} · ${esc(new Date(l.time).toLocaleDateString('he-IL'))}</span></div><p>${esc(l.text)}</p><div class="meta" style="margin:3px 0 0"><span>${esc(l.result)}</span></div></div>`).join('');
@@ -1962,7 +1971,7 @@ function settingsBody() {
   </section>
   <section class="box">
     <h3>התעלמות בנוכחות</h3>
-    <div class="hint" style="margin:0">משבצת שהשם שלה מכיל אחת מהמילים האלה לא דורשת נוכחות ולא מקבלת תזכורת. אירועים של כל היום אף פעם לא דורשים נוכחות.</div>
+    <div class="hint" style="margin:0">משבצת שהשם שלה מכיל אחת מהמילים האלה לא דורשת נוכחות, לא מקבלת תזכורת ומופיעה בלו״ז בצהוב. ארוחות (עם סכין ומזלג) והתארגנות/מקלחות (עם מקלחת) תמיד נחשבות הפסקה, וכך גם אירועים של כל היום.</div>
     <label class="field"><textarea id="fSkip" style="min-height:76px">${esc(c.skipWords || DEF_SKIP)}</textarea></label>
     <button class="btn sm" data-act="save-skip" style="margin-top:10px">שמירה</button>
   </section>

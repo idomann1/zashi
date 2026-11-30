@@ -137,7 +137,9 @@ function kisIds(kis, epoch) {
 }
 const AUD = { all: 'כולם', m: 'בנים', f: 'בנות' };
 const skipWords = s => String(s.skipWords || '').split(/[,\n]/).map(w => w.trim().toLowerCase()).filter(Boolean);
-const isSkip = (title, words) => { const t = String(title || '').toLowerCase(); return words.some(w => t.includes(w)); };
+// always breaks, whatever the settings list says: meals, and getting ready / showers
+export const BUILTIN_BREAK = ['ארוחת', 'ארוחה', 'סעודה', 'התארגנות', 'מקלחות', 'מקלחת'];
+const isSkip = (title, words) => { const t = String(title || '').toLowerCase(); return BUILTIN_BREAK.some(w => t.includes(w)) || words.some(w => t.includes(w)); };
 const prune = (map, days) => { const lim = Date.now() - days * DAY; for (const k of Object.keys(map)) { const t = Number(String(k).split('_').pop()); if (t && t < lim) delete map[k]; } return map; };
 
 /* ═══════════ calendar (iCal) ═══════════ */
