@@ -144,8 +144,6 @@ html.mode-adhoc .cal-head{z-index:60;pointer-events:none}
 .c-bot{margin-top:auto;border-top:1px solid rgba(28,38,32,.08);padding-top:9px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .c-time{display:flex;align-items:center;gap:6px;font-size:14.5px;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
 .card.mini{padding:6px 12px;justify-content:center}
-.c-bell{display:inline-flex;vertical-align:-1px;margin-inline-start:6px;color:var(--green);opacity:.8}
-.c-bell .ic{width:14px;height:14px}
 .card.mini .c-top{align-items:center}
 .card.mini h4{font-size:15.5px;-webkit-line-clamp:1}
 .card.mini .c-time{font-size:13.5px;color:var(--ink2)}
@@ -188,10 +186,6 @@ textarea{min-height:120px;resize:vertical;line-height:1.55}
 .seg button{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;height:38px;border-radius:10px;font-size:15px;font-weight:600;color:var(--muted);transition:background .25s var(--ease),color .2s}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(40,30,10,.12)}
 .gseg button{color:#a9a597}
-.aseg{flex:none;width:186px}
-.aseg.wide{width:100%}
-#evAlertRow[hidden]{display:none}
-.aseg button{font-size:14.5px;height:36px}
 .gseg button.on{color:var(--ink)}
 .gseg button.on[data-v=m]{color:var(--boy)}
 .gseg button.on[data-v=f]{color:var(--girl)}
@@ -333,14 +327,8 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;bac
 .st-btn.on[data-s=p]{background:var(--ok);color:#fff}.st-btn.on[data-s=a]{background:var(--bad);color:#fff}
 .st-btn.on[data-s=l]{background:#c9962e;color:#fff}.st-btn.on[data-s=e]{background:var(--exc);color:#fff}
 .msg-box{min-height:220px;font-size:16px}
-.log-item{padding:12px 0}
-.log-item+.log-item{border-top:1px solid var(--line)}
-.log-item .meta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:3px}
-.log-item p{font-size:15px;color:var(--ink2);white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pick{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border-radius:13px;margin-bottom:6px;background:var(--soft2);border:1px solid var(--line)}
 .pick.on{background:var(--gsoft);border-color:var(--green)}
-.draft{margin-top:12px;animation:fadeUp .3s var(--ease-out) both}
-.draft-label{font-size:14px;color:var(--green);font-weight:600;margin:0 4px 6px}
 .steps{display:flex;gap:6px;margin:0 0 14px}
 .steps i{flex:1;height:4px;border-radius:3px;background:var(--line)}
 .steps i.on{background:var(--green)}
@@ -359,8 +347,14 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;bac
 .bottombar{position:fixed;z-index:30;left:16px;right:16px;bottom:max(12px, calc(var(--safe-b) - 6px));display:flex;align-items:center;justify-content:space-between;pointer-events:none;max-width:608px;margin:0 auto}
 .bottombar[hidden]{display:none}
 .bottombar>*{pointer-events:auto}
-.bottombar .caps{padding:5px}
-.bottombar .caps button{width:58px;height:46px}
+.syncpill{display:flex;align-items:center;gap:9px;height:56px;padding:0 18px 0 20px;font-size:15px;color:var(--ink2);transition:transform .12s var(--ease-out)}
+.syncpill:active{transform:scale(.96)}
+.syncpill .sdot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(47,122,76,.16);flex:none}
+.syncpill .sdot.bad{background:var(--bad);box-shadow:0 0 0 3px rgba(169,67,44,.16)}
+.syncpill .sdot.busy{background:var(--faint);box-shadow:none;animation:spinDot 1s linear infinite}
+@keyframes spinDot{50%{opacity:.35}}
+.syncpill b{font-weight:600;color:var(--ink)}
+.syncpill small{font-size:13.5px;color:var(--muted)}
 .todaybtn{height:56px;padding:0 24px;border-radius:99px;background:rgba(255,252,245,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:0 6px 18px -12px rgba(40,30,10,.35);font-family:var(--serif);font-size:20px;font-weight:700;transition:transform .12s var(--ease-out)}
 .todaybtn:active{transform:scale(.95)}
 
@@ -416,7 +410,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;bac
 <body>
 <main id="view"></main>
 <nav class="bottombar" id="bottombar" aria-label="פעולות" hidden>
-  <div class="caps"><button data-act="compose" aria-label="הודעה לקבוצה" id="bbPen"></button><button data-act="nav" data-to="bot" aria-label="הגדרות הבוט" id="bbBot"></button></div>
+  <button class="caps syncpill" id="syncPill" data-act="sync-now" aria-live="polite"></button>
   <button class="todaybtn" data-act="now">היום</button>
 </nav>
 <div class="ptr" id="ptr" aria-hidden="true"></div>
@@ -426,8 +420,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;bac
 <script>
 'use strict';
 {
-const VERSION = '2.4.0';
-const DEF_TEMPLATE = 'בעוד {דקות} דקות: *{משבצת}* ({שעה}){מיקום}';
+const VERSION = '2.5.0';
 const DEF_SKIP = 'ארוחת, ארוחה, סעודה, הפסקה, הפסקת, breakfast, lunch, dinner, break';
 const SEED = [
   ['הרטוב','בנימין','m'],['מור יוסף','אביה','f'],['שרגאי','כרמל','f'],['סויסה','נועם','f'],['לרמן','נטע טליה','f'],
@@ -563,7 +556,7 @@ const S = {
   trainees: store.get('trainees', null) || seedTrainees(),
   ping: store.get('ping', null),
   kis: store.get('kis', {}), inApp: false, panel: null, panelSheet: null, adhocDraft: null, calStatus: null,
-  week: null, weekAt: 0, pFilter: 'all', pSort: 'name', pQ: '', hourH: Math.max(44, Math.min(230, +store.get('hourH', 100) || 100)), pinching: false, swiping: false,
+  week: null, weekAt: 0, pFilter: 'all', pSort: 'name', pQ: '', hourH: Math.max(44, Math.min(230, +store.get('hourH', 100) || 100)), pinching: false, swiping: false, syncedAt: +store.get('syncedAt', 0) || 0,
   upcoming: null, log: null, botState: null,
   compose: { text: '', draft: '', feedback: '', busy: false },
   refreshing: null, cur: null, pendingRender: false, scrolledFor: '',
@@ -586,18 +579,9 @@ const DEMO_SHABBAT = [
   ['15:30', 90, 'שיחת מחזור', 'מועדון'], ['17:30', 60, 'סעודה שלישית', 'חדר אוכל'],
 ];
 const DEMO_ALLDAY = { 1: 'יום שטח', 5: 'יציאה לשבת בית' };
-const DEMO_QR = (() => {
-  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><rect width="29" height="29" fill="#fff"/>';
-  const fin = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7" fill="#1c2620"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" fill="#fff"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" fill="#1c2620"/>`;
-  for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) {
-    if ((x < 8 && y < 8) || (x > 20 && y < 8) || (x < 8 && y > 20)) continue;
-    if (rnd(x * 31 + y * 17) > .52) s += `<rect x="${x}" y="${y}" width="1" height="1" fill="#1c2620"/>`;
-  }
-  return 'data:image/svg+xml;utf8,' + encodeURIComponent(s + fin(0, 0) + fin(22, 0) + fin(0, 22) + '</svg>');
-})();
 const Demo = {
   db: null,
-  init() { this.db = store.get('demo', null); if (!this.db || this.db.v !== 4) { this.db = this.seed(); this.save(); } },
+  init() { this.db = store.get('demo', null); if (!this.db || this.db.v !== 5) { this.db = this.seed(); this.save(); } },
   save() { store.set('demo', this.db); },
   skip(title) { const t = title.toLowerCase(); return BUILTIN_BREAK.some(w => t.includes(w)) || String(this.db.settings.skipWords || '').split(/[,\n]/).map(w => w.trim().toLowerCase()).filter(Boolean).some(w => t.includes(w)); },
   dayEvents(day) {
@@ -609,7 +593,7 @@ const Demo = {
       const auto = !this.skip(title);
       const fl = this.db.flags;
       const ov = key in fl.requires ? fl.requires[key] : null;
-      return { key, title, start: s.toISOString(), end: new Date(s.getTime() + dur * 60000).toISOString(), location: loc, auto, override: ov, requires: ov === null ? auto : ov, muted: !!fl.muted[key], alertMin: (fl.alert || {})[key] || null };
+      return { key, title, start: s.toISOString(), end: new Date(s.getTime() + dur * 60000).toISOString(), location: loc, auto, override: ov, requires: ov === null ? auto : ov };
     });
     if (DEMO_ALLDAY[day.getDay()]) out.unshift({ key: 'demoall' + dkey(day), title: DEMO_ALLDAY[day.getDay()], start: day.toISOString(), end: addDays(day, 1).toISOString(), location: '', allDay: true, auto: false, override: null, requires: false, muted: true });
     return out;
@@ -630,9 +614,8 @@ const Demo = {
   },
   seed() {
     const wk = wkey(new Date());
-    this.db = { v: 4, trainees: seedTrainees(), att: {}, flags: { requires: {}, muted: {} }, log: [], kis: { [wk]: { m: 't8', f: 't19' } },
-      settings: { icalUrl: 'https://calendar.google.com/calendar/ical/demo/basic.ics', calName: 'לו״ז מכינה (הדגמה)', gaUrl: 'https://api.green-api.com', gaId: '', hasBot: false, groupId: '', groupName: '', alertsOn: true, alertMin: 5, alertTemplate: DEF_TEMPLATE, skipWords: DEF_SKIP, signature: '' },
-      qrPolls: 0 };
+    this.db = { v: 5, trainees: seedTrainees(), att: {}, flags: { requires: {} }, kis: { [wk]: { m: 't8', f: 't19' } },
+      settings: { icalUrl: 'https://calendar.google.com/calendar/ical/demo/basic.ics', calName: 'לו״ז מכינה (הדגמה)', skipWords: DEF_SKIP, signature: '' } };
     const now = Date.now();
     for (let i = 6; i >= 0; i--) {
       this.dayEvents(addDays(dayStart(new Date()), -i)).forEach((ev, j) => {
@@ -655,19 +638,17 @@ const Demo = {
     const err = (m, code = 'bad') => Object.assign(new Error(m), { code });
     switch (a) {
       case 'status': return { needsSetup: false, version: VERSION };
-      case 'ping': return { version: VERSION, demo: true, settings: pub(), ai: true, health: db.settings.hasBot ? { lastTick: Date.now() - 40000, on: db.settings.alertsOn, reason: db.settings.alertsOn ? '' : 'off' } : null, tickUrlPath: '/api?tick=demo' };
+      case 'ping': return { version: VERSION, demo: true, settings: pub() };
       case 'saveSettings': {
         const p = d.patch || {}; let check;
         if ('icalUrl' in p) { if (!/^(https?|webcals?):\/\/.+/.test(p.icalUrl)) throw err('הקישור לא תקין', 'ical'); db.settings.icalUrl = p.icalUrl; db.settings.calName = 'לו״ז מכינה (הדגמה)'; check = { events: 214, upcoming: 236 }; }
-        ['skipWords', 'signature', 'alertTemplate'].forEach(k => { if (k in p) db.settings[k] = String(p[k]); });
-        if ('alertsOn' in p) db.settings.alertsOn = !!p.alertsOn;
-        if ('alertMin' in p) db.settings.alertMin = Number(p.alertMin);
+        ['skipWords', 'signature'].forEach(k => { if (k in p) db.settings[k] = String(p[k]); });
         this.save(); return { settings: pub(), check };
       }
       case 'events': {
         const from = new Date(d.from), to = new Date(d.to), out = [];
         for (let t = dayStart(from); t < to; t = addDays(t, 1)) out.push(...this.dayEvents(t));
-        Object.entries(db.att).forEach(([key, r]) => { if (r.adhoc && new Date(r.start) >= from && new Date(r.start) < to) out.push({ key, title: r.title, start: r.start, end: r.end, location: '', auto: true, override: null, requires: true, muted: true, adhoc: true }); });
+        Object.entries(db.att).forEach(([key, r]) => { if (r.adhoc && new Date(r.start) >= from && new Date(r.start) < to) out.push({ key, title: r.title, start: r.start, end: r.end, location: '', auto: true, override: null, requires: true, adhoc: true }); });
         return out.filter(e => new Date(e.end) > from && new Date(e.start) < to).sort((x, y) => x.start < y.start ? -1 : 1).map(e => {
           const r = db.att[e.key];
           return { ...e, att: r ? { counts: r.counts, updated: r.updated, audience: r.audience, absent: Object.entries(r.marks).filter(([, m]) => m.s === 'a').map(([id]) => id) } : null };
@@ -687,33 +668,10 @@ const Demo = {
         if (!next.m && !next.f) delete db.kis[d.week]; else db.kis[d.week] = next;
         this.save(); return db.kis;
       }
-      case 'setFlag': {
-        db.flags.alert = db.flags.alert || {};
-        const map = d.field === 'muted' ? db.flags.muted : d.field === 'alert' ? db.flags.alert : db.flags.requires;
-        if (d.value === null || (d.field === 'muted' && !d.value)) delete map[d.key]; else map[d.key] = d.field === 'alert' ? +d.value : !!d.value;
+      case 'setFlag':
+        if (d.field && d.field !== 'requires') return true;
+        if (d.value === null) delete db.flags.requires[d.key]; else db.flags.requires[d.key] = !!d.value;
         this.save(); return true;
-      }
-      case 'botSave': {
-        const id = String(d.gaId || '').replace(/\D/g, '') || ((String(d.paste || '').match(/waInstance(\d+)/) || [])[1]);
-        if (!id) throw err('חסרים idInstance או apiTokenInstance');
-        db.settings.gaId = id; db.settings.hasBot = true; db.qrPolls = 0; this.save();
-        return { state: 'notAuthorized', settings: pub() };
-      }
-      case 'botQr': db.qrPolls++; return db.qrPolls > 3 ? { type: 'alreadyLogged', state: 'authorized' } : { type: 'qrCode', demoSvg: DEMO_QR, state: 'notAuthorized' };
-      case 'botState': return { state: db.settings.hasBot ? 'authorized' : 'notSet' };
-      case 'groups': return [{ id: 'demo-1@g.us', name: 'חניכי המכינה' }, { id: 'demo-2@g.us', name: 'צוות המכינה' }];
-      case 'botGroup': db.settings.groupId = d.id; db.settings.groupName = d.name; this.save(); return pub();
-      case 'botDisconnect': Object.assign(db.settings, { gaId: '', hasBot: false, groupId: '', groupName: '' }); this.save(); return pub();
-      case 'send': case 'testBot':
-        db.log.unshift({ time: new Date().toISOString(), kind: a === 'testBot' ? 'בדיקה' : (d.kind || 'ידני'), text: d.text || 'בדיקה: הבוט של אפליקציית הנוכחות מחובר לקבוצה', result: 'הדגמה – לא נשלח באמת' });
-        this.save(); return { id: 'demo' };
-      case 'draft': {
-        const ins = String(d.instruction || '').trim();
-        const tail = '\n\n(הדגמה – באפליקציה עצמה הנוסח נכתב לפי הלו״ז והנוכחות)';
-        if (d.previous) return { text: d.previous.replace(/\n\n\(הדגמה[\s\S]*$/, '') + (d.feedback ? ` (${d.feedback})` : '') + tail };
-        return { text: `חבר׳ה, ${ins}${/[.!?]$/.test(ins) ? '' : '.'} תודה!${tail}` };
-      }
-      case 'log': return db.log.slice(0, d.limit || 20);
       case 'changePw': return { token: 'demo' };
     }
     throw err('פעולה לא מוכרת');
@@ -893,7 +851,7 @@ function enterApp() {
 }
 
 /* ═════════ panels (bottom sheets sized to their content) ═════════ */
-const PANELS = { people: () => panelPeople(), bot: () => panelBot(), settings: () => panelSettings() };
+const PANELS = { people: () => panelPeople(), settings: () => panelSettings() };
 function openPanel(name) {
   if (S.panel === name && S.panelSheet) return;
   const hadPanel = !!S.panelSheet;
@@ -909,7 +867,6 @@ function openPanel(name) {
   try { if (hadPanel) history.replaceState({ panel: name }, ''); else history.pushState({ panel: name }, ''); } catch (e) {}
   renderPanel();
   if (name === 'people') loadWeek();
-  if (name === 'bot') loadBot();
   if (name === 'settings') loadCalStatus(false);
 }
 function renderPanel() {
@@ -1111,9 +1068,18 @@ async function loadEvents(quiet) {
     const evs = await API.call('events', { from: day.toISOString(), to: addDays(day, 1).toISOString() });
     if (S.day.getTime() !== day.getTime()) return;
     S.events = evs; store.set('ev:' + dkey(day), evs);
+    S.syncedAt = Date.now(); store.set('syncedAt', S.syncedAt);
   } catch (e) { if (e.code === 'auth') return; S.evError = e.message; S.evErrorCode = e.code || ''; if (e.code === 'noical') S.events = S.events.filter(x => x.adhoc); }
   S.evLoading = false;
-  render();
+  render(); renderSync();
+}
+/* bottom bar: is the calendar in sync? A tap syncs again right away */
+function renderSync() {
+  const el = $('#syncPill'); if (!el) return;
+  const busy = !!S.refreshing || (S.evLoading && !S.events.length), err = !busy && S.evError;
+  const when = S.syncedAt ? (Date.now() - S.syncedAt < 60000 ? 'עכשיו' : ago(S.syncedAt)) : '';
+  el.innerHTML = `<span class="sdot ${busy ? 'busy' : err ? 'bad' : ''}"></span>${busy ? '<b>מסנכרן…</b>' : err ? '<b>לא מסונכרן</b><small>לחץ לנסות שוב</small>' : `<b>מסונכרן</b>${when ? `<small>${esc(when)}</small>` : ''}`}`;
+  el.setAttribute('aria-label', busy ? 'מסנכרן עם היומן' : err ? 'לא מסונכרן עם היומן. לחיצה לנסות שוב' : 'מסונכרן עם היומן. לחיצה לסנכרון עכשיו');
 }
 function refreshAll() {
   if (S.refreshing) return S.refreshing;
@@ -1130,9 +1096,10 @@ function refreshAll() {
     const bad = res.find(r => r.status === 'rejected' && r.reason && r.reason.code === 'noserver');
     if (bad) toast(bad.reason.message, 'err');
     if (!S.token && !S.demo) return;
-    if (S.panel === 'bot') await loadBot(); else if (S.panel === 'people') await loadWeek(); else render();
+    if (S.panel === 'people') await loadWeek(); else render();
   })();
-  S.refreshing.finally(() => { S.refreshing = null; });
+  renderSync();
+  S.refreshing.finally(() => { S.refreshing = null; renderSync(); });
   return S.refreshing;
 }
 /* the whole week in one call, so switching days shows content right away */
@@ -1156,18 +1123,6 @@ async function loadCalStatus(force) {
   try { S.calStatus = await API.call('calStatus', { force }); } catch (e) { S.calStatus = { ok: false, error: e.message, fetchedAt: Date.now() }; }
   renderPanel();
 }
-async function loadBot() {
-  renderPanel();
-  const now = new Date();
-  await Promise.allSettled([
-    API.call('ping').then(p => { S.ping = p; store.set('ping', p); }),
-    cfg().icalUrl ? API.call('events', { from: now.toISOString(), to: new Date(now.getTime() + 24 * 36e5).toISOString() }).then(e => { S.upcoming = e.filter(x => !x.allDay && !x.adhoc); }).catch(e => { S.upcoming = { error: e.message }; }) : null,
-    API.call('log', { limit: 15 }).then(l => { S.log = l; }).catch(() => { S.log = S.log || []; }),
-    API.call('botState').then(b => { S.botState = b.state; }).catch(e => { S.botState = 'error:' + e.message; }),
-  ]);
-  renderPanel();
-}
-
 /* ═════════ TODAY ═════════ */
 function evClass(e, now) {
   const s = +new Date(e.start), en = +new Date(e.end), k = e.att && e.att.counts;
@@ -1177,21 +1132,15 @@ function evClass(e, now) {
   if (en <= now) return 'c-late';
   return '';
 }
-const ALERT_OPTS = [5, 3, 1];
 /* slots without attendance: meals get knife & fork, getting ready / showers get a shower, words from the settings list are yellow */
 const BUILTIN_BREAK = ['ארוחת', 'ארוחה', 'סעודה', 'התארגנות', 'מקלחות', 'מקלחת'];
 const breakKind = e => { const t = e.title || ''; return /ארוח|סעוד/.test(t) ? 'meal' : /התארגנות|מקלח/.test(t) ? 'shower' : 'ign'; };
-const minTxt = m => m === 1 ? 'דקה' : m + ' דקות';
-const alertSeg = (act, cur, extra = '') => `<div class="seg aseg">${ALERT_OPTS.map(m => `<button class="${cur === m ? 'on' : ''}" data-act="${act}" data-v="${m}"${extra}>${m === 1 ? 'דקה' : m + ' דק׳'}</button>`).join('')}</div>`;
-const alertMinOf = e => e.alertMin || +cfg().alertMin || 5;
-const hasAlert = (e, now = Date.now()) => !!cfg().alertsOn && e.requires && !e.muted && !e.adhoc && !e.allDay && +new Date(e.start) > now;
 function evSub(e, now) {
   const s = +new Date(e.start), en = +new Date(e.end), k = e.att && e.att.counts;
-  const c = cfg(), min = alertMinOf(e);
+  const c = cfg();
   if (k) return `הגיעו ${k.p + k.l} מתוך ${k.total}${k.a ? ` · ${k.a} חסרים` : k.u ? ` · ${k.u} לא סומנו` : ''}`;
   if (s <= now && now < en) return '<span class="live">עכשיו</span> · לסימון';
   if (en <= now) return 'לא סומנה נוכחות';
-  if (c.hasBot && c.groupId && c.alertsOn && !e.muted) return 'התראה לקבוצה ב-' + hm(s - min * 60000);
   return e.location ? esc(e.location) : 'נוכחות';
 }
 function avatars(e) {
@@ -1231,13 +1180,12 @@ function cardHTML(it, startHour, H) {
     return `<button class="card c-skip k-${kind}${h < 24 ? ' micro' : ''}" style="${style}" data-act="ev-opts" data-key="${esc(e.key)}"><span class="g">${kind === 'ign' ? '' : ic(kind, 15)}<b>${esc(e.title)}</b><span>· ${rng(e.start, e.end)}</span></span></button>`;
   }
   const k = e.att && e.att.counts;
-  const icon = k ? `<span class="c-ic done">${ic('sqcheck', 24, 1.7)}</span>` : (e.muted && !e.adhoc) ? `<span class="c-ic">${ic('bellOff', 22)}</span>` : `<span class="c-ic">${ic('square', 24, 1.7)}</span>`;
+  const icon = k ? `<span class="c-ic done">${ic('sqcheck', 24, 1.7)}</span>` : `<span class="c-ic">${ic('square', 24, 1.7)}</span>`;
   const cls = evClass(e, now), sub = evSub(e, now);
-  const bell = hasAlert(e, now) ? `<span class="c-bell" title="התראה ${minTxt(alertMinOf(e))} לפני">${ic('bell', 14, 2.1)}</span>` : '';
-  const title = esc(e.title) + bell + (e.adhoc ? '<span class="tag">בלי משבצת</span>' : '');
+  const title = esc(e.title) + (e.adhoc ? '<span class="tag">בלי משבצת</span>' : '');
   const when = e.adhoc ? `<span dir="ltr">${hm(e.start)}</span>` : rng(e.start, e.end);
-  if (h < 36) return `<button class="card mini micro ${cls}" style="${style}" data-act="open-ev" data-key="${esc(e.key)}"><div class="c-top"><h4>${esc(e.title)}${bell}</h4></div></button>`;
-  if (h < 72) return `<button class="card mini ${cls}" style="${style}" data-act="open-ev" data-key="${esc(e.key)}"><div class="c-top"><h4>${esc(e.title)}${bell}</h4><span class="c-time">${when}</span></div></button>`;
+  if (h < 36) return `<button class="card mini micro ${cls}" style="${style}" data-act="open-ev" data-key="${esc(e.key)}"><div class="c-top"><h4>${esc(e.title)}</h4></div></button>`;
+  if (h < 72) return `<button class="card mini ${cls}" style="${style}" data-act="open-ev" data-key="${esc(e.key)}"><div class="c-top"><h4>${esc(e.title)}</h4><span class="c-time">${when}</span></div></button>`;
   if (h < 118) return `<button class="card ${cls}" style="${style}" data-act="open-ev" data-key="${esc(e.key)}"><div class="c-top"><h4>${title}</h4>${icon}</div><div class="c-mid"><div class="c-sub">${sub}</div><span class="c-time">${ic('clock', 18)} ${when}</span></div></button>`;
   return `<button class="card ${cls}" style="${style}" data-act="open-ev" data-key="${esc(e.key)}"><div class="c-top"><h4>${title}</h4>${icon}</div>
     <div class="c-sub">${sub}</div><div class="c-bot"><span class="c-time">${ic('clock', 20)} ${when}</span>${avatars(e)}</div></button>`;
@@ -1559,29 +1507,23 @@ function buildAbsentMsg(A) {
   if (cfg().signature) out.push('', cfg().signature);
   return { text: out.join('\n'), unmarked: g.u };
 }
-function botReady() { const c = cfg(); return !!(c.hasBot && c.groupId); }
 function openAbsentMsg() {
   const A = S.cur; if (!A) return;
   flushSave();
   const { text, unmarked } = buildAbsentMsg(A);
-  const grp = cfg().groupName || '';
   const sh = openSheet(`<div class="sh-head"><div class="t"><h2>הודעת חסרים</h2><p>אפשר לערוך לפני השליחה</p></div><button class="xbtn" data-act="close" aria-label="סגור">${ic('close', 18)}</button></div>
     <div class="sh-body">${unmarked.length ? `<div class="warnbox">${plural(unmarked.length, 'חניך אחד עוד לא סומן', 'חניכים עוד לא סומנו')} ולא ${unmarked.length === 1 ? 'מופיע' : 'מופיעים'} בהודעה</div>` : ''}
     <textarea class="msg-box" id="msgTxt" dir="rtl">${esc(text)}</textarea></div>
     <div class="sh-foot"><button class="btn" data-x="copy">${ic('copy', 18)} העתק</button><button class="btn" data-x="share">${ic('share', 18)} שתף</button></div>
-    ${botReady() ? `<button class="btn primary block" data-x="bot" style="margin-top:10px">${ic('send', 18)} שלח ל${esc(grp)}</button>` : `<button class="btn block" data-x="connect" style="margin-top:10px">חבר בוט כדי לשלוח ישר לקבוצה</button>`}`);
+    <button class="btn primary block" data-x="wa" style="margin-top:10px"><span style="display:inline-flex;transform:scaleX(-1)">${ic('send', 19)}</span> שליחה בוואטסאפ</button>`);
   sh.el.addEventListener('click', async e => {
     const x = e.target.closest('[data-x]'); if (!x) return;
     const t = $('#msgTxt', sh.el).value.trim();
     if (x.dataset.x === 'copy') toast(await copyText(t) ? 'הועתק' : 'לא הצלחתי להעתיק');
     if (x.dataset.x === 'share') shareText(t);
-    if (x.dataset.x === 'connect') { STACK.slice().forEach(s => s.close()); setTimeout(() => openPanel('bot'), 200); }
-    if (x.dataset.x === 'bot') {
-      if (!await confirmBox({ title: `לשלוח ל"${grp}"?`, text: t, ok: 'שלח' })) return;
-      await withBusy(x, async () => {
-        try { await API.call('send', { text: t, kind: 'נוכחות' }); toast(S.demo ? 'הדגמה: נרשם, לא נשלח באמת' : 'נשלח לקבוצה'); sh.close(); S.log = null; }
-        catch (err) { toast(err.message, 'err'); }
-      })();
+    if (x.dataset.x === 'wa') { // WhatsApp opens with the message ready; you pick the group there
+      const url = 'https://wa.me/?text=' + encodeURIComponent(t);
+      if (!window.open(url, '_blank')) location.href = url;
     }
   });
 }
@@ -1635,8 +1577,6 @@ function openEventOpts(key) {
   }
   const sh = openSheet(`<div class="sh-head"><div class="t"><h2>${esc(ev.title)}</h2><p>${rng(ev.start, ev.end)}</p></div><button class="xbtn" data-act="close" aria-label="סגור">${ic('close', 18)}</button></div>
     <div class="line"><div class="t"><b>דורש נוכחות</b><small>${ev.auto ? 'זוהתה כמשבצת רגילה' : { meal: 'זוהתה כארוחה', shower: 'זוהתה כהתארגנות', ign: 'מופיעה ברשימת ההתעלמות בהגדרות' }[breakKind(ev)]}${ev.override !== null ? ' · שונה ידנית' : ''}</small></div><label class="sw"><input type="checkbox" data-x="req" ${ev.requires ? 'checked' : ''}><i></i></label></div>
-    <div class="line"><div class="t"><b>התראה בוואטסאפ</b><small>${!c.alertsOn ? 'ההתראות כבויות בחלונית הבוט' : `${minTxt(alertMinOf(ev))} לפני${ev.alertMin ? ' · שונה למשבצת הזו' : ''}`}</small></div><label class="sw"><input type="checkbox" data-x="alert" ${ev.requires && !ev.muted ? 'checked' : ''} ${ev.requires ? '' : 'disabled'}><i></i></label></div>
-    ${ev.requires && c.alertsOn ? `<div class="line" id="evAlertRow"${ev.muted ? ' hidden' : ''}><div class="t"><b>מתי לשלוח</b><small>ברירת מחדל: ${minTxt(+c.alertMin || 5)}</small></div>${alertSeg('ev-alert', alertMinOf(ev), ` data-key="${esc(key)}"`)}</div>` : ''}
     ${ev.override !== null ? '<button class="btn sm block" data-x="auto" style="margin-top:6px">חזור לזיהוי אוטומטי</button>' : ''}
     ${ev.requires && !(S.cur && S.cur.ev.key === key) ? `<button class="btn primary block" data-x="open" style="margin-top:12px">סימון נוכחות</button>` : ''}`);
   const apply = async (field, value) => {
@@ -1644,7 +1584,7 @@ function openEventOpts(key) {
       await API.call('setFlag', { key, field, value });
       [S.events, S.upcoming].forEach(arr => { if (Array.isArray(arr)) arr.forEach(e => {
         if (e.key !== key) return;
-        if (field === 'muted') e.muted = !!value; else if (field === 'alert') e.alertMin = value; else { e.override = value; e.requires = value === null ? e.auto : value; }
+        e.override = value; e.requires = value === null ? e.auto : value;
       }); });
       store.set('ev:' + dkey(S.day), S.events);
       render();
@@ -1653,74 +1593,11 @@ function openEventOpts(key) {
   sh.el.addEventListener('change', async e => {
     const x = e.target.closest('[data-x]'); if (!x) return;
     if (x.dataset.x === 'req') { await apply('requires', x.checked); sh.close(); }
-    if (x.dataset.x === 'alert') { await apply('muted', !x.checked); const r = $('#evAlertRow', sh.el); if (r) r.hidden = !x.checked; }
   });
-  sh.el.addEventListener('click', async e => {
-    const b = e.target.closest('[data-act=ev-alert]'); if (!b) return;
-    e.stopPropagation();
-    const v = +b.dataset.v, def = +cfg().alertMin || 5;
-    $$('[data-act=ev-alert]', sh.el).forEach(x => x.classList.toggle('on', x === b)); haptic(4);
-    await apply('alert', v === def ? null : v); // picking the default follows the default from then on
-    const sm = $('.line .t small', sh.el.querySelector('[data-x=alert]').closest('.line'));
-    if (sm) sm.textContent = `${minTxt(v)} לפני${v === def ? '' : ' · שונה למשבצת הזו'}`;
-  }, true);
   sh.el.addEventListener('click', async e => {
     const x = e.target.closest('[data-x]'); if (!x) return;
     if (x.dataset.x === 'auto') { await apply('requires', null); sh.close(); }
     if (x.dataset.x === 'open') { sh.close(); openAttendance(key); }
-  });
-}
-
-/* ═════════ COMPOSE ═════════ */
-function openCompose() {
-  const C = S.compose;
-  const chips = ['תזכורת למי שחסר במשבצת האחרונה', 'המשבצת הבאה זזה ב-10 דקות', 'מילה טובה על הנוכחות היום', 'מה יש לנו היום'];
-  const sh = openSheet(`<div class="sh-head"><div class="t"><h2>הודעה לקבוצה</h2><p>כותבים בקצרה, והבוט מנסח לפי הלו״ז והנוכחות</p></div><button class="xbtn" data-act="close" aria-label="סגור">${ic('close', 18)}</button></div>
-    <div class="sh-body" id="cmpBody"></div>`);
-  const draw = () => {
-    $('#cmpBody', sh.el).innerHTML = `
-      <textarea id="cmpTxt" placeholder="מה רוצים להגיד? למשל: למי שאיחר לשיעור הבוקר, מחר מתחילים ב-8:30 בדיוק" style="min-height:110px">${esc(C.text)}</textarea>
-      <div class="chips">${chips.map(x => `<button class="chip" data-x="chip">${esc(x)}</button>`).join('')}</div>
-      <button class="btn primary block" data-x="draft" style="margin-top:10px" ${C.busy ? 'disabled' : ''}>${ic('pen', 18)} ${C.busy ? 'מנסח…' : C.draft ? 'לנסח מחדש' : 'לנסח'}</button>
-      ${C.draft ? `<div class="draft"><div class="draft-label">הנוסח, אפשר לערוך</div>
-        <textarea id="draftTxt" class="msg-box">${esc(C.draft)}</textarea>
-        <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input type="text" id="fbTxt" placeholder="מה לשנות? (קצר יותר, רשמי יותר…)" value="${esc(C.feedback)}" enterkeyhint="send"><button class="btn sm" data-x="redraft" style="flex:none" ${C.busy ? 'disabled' : ''}>תקן</button></div>
-        <div class="row" style="margin-top:10px"><button class="btn" data-x="copy">${ic('copy', 18)} העתק</button>${botReady() ? `<button class="btn primary" data-x="send">${ic('send', 18)} אשר ושלח</button>` : `<button class="btn" data-x="share">${ic('share', 18)} שתף</button>`}</div>
-        ${botReady() ? '' : '<div class="hint" style="text-align:center">כדי לשלוח ישר לקבוצה צריך לחבר בוט (האייקון של הבוט למטה)</div>'}</div>` : ''}`;
-  };
-  const sync = () => { const t = $('#cmpTxt', sh.el), d = $('#draftTxt', sh.el), f = $('#fbTxt', sh.el); if (t) C.text = t.value; if (d) C.draft = d.value; if (f) C.feedback = f.value; };
-  const run = async refine => {
-    sync();
-    if (!C.text.trim()) { toast('כתוב קודם מה רוצים להגיד', 'err'); return; }
-    C.busy = true; draw();
-    try {
-      const now = new Date();
-      const r = await API.call('draft', { instruction: C.text, from: dayStart(now).toISOString(), to: addDays(dayStart(now), 1).toISOString(), previous: refine ? C.draft : '', feedback: refine ? C.feedback : '' });
-      C.draft = r.text; if (refine) C.feedback = '';
-    } catch (e) { toast(e.message, 'err'); }
-    C.busy = false; draw();
-    const d = $('#draftTxt', sh.el); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  };
-  draw();
-  sh.el.addEventListener('input', sync);
-  sh.el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'fbTxt') { e.preventDefault(); run(true); } });
-  sh.el.addEventListener('click', async e => {
-    const x = e.target.closest('[data-x]'); if (!x) return;
-    sync();
-    const k = x.dataset.x;
-    if (k === 'chip') { C.text = x.textContent; const t = $('#cmpTxt', sh.el); t.value = C.text; t.focus(); }
-    if (k === 'draft') run(false);
-    if (k === 'redraft') run(true);
-    if (k === 'copy') toast(await copyText(C.draft) ? 'הועתק' : 'לא הצלחתי להעתיק');
-    if (k === 'share') shareText(C.draft);
-    if (k === 'send') {
-      const t = C.draft.trim(); if (!t) return;
-      if (!await confirmBox({ title: `לשלוח ל"${cfg().groupName || 'קבוצה'}"?`, text: t, ok: 'שלח' })) return;
-      withBusy(x, async () => {
-        try { await API.call('send', { text: t, kind: 'AI' }); toast(S.demo ? 'הדגמה: נרשם, לא נשלח באמת' : 'נשלח לקבוצה'); S.compose = { text: '', draft: '', feedback: '', busy: false }; S.log = null; sh.close(); if (S.panel === 'bot') loadBot(); }
-        catch (err) { toast(err.message, 'err'); }
-      })();
-    }
   });
 }
 
@@ -1811,141 +1688,6 @@ function editTrainee(id) {
   });
 }
 
-/* ═════════ BOT ═════════ */
-const BOT_STATES = {
-  authorized: ['ok', 'מחובר לוואטסאפ'], notAuthorized: ['bad', 'לא מחובר – צריך לסרוק QR'], blocked: ['bad', 'המספר נחסם בוואטסאפ'],
-  sleepMode: ['warn', 'מצב שינה – פתח וואטסאפ בטלפון של הבוט'], starting: ['warn', 'מתחבר…'], yellowCard: ['warn', 'אזהרה מוואטסאפ – שולחים יותר מדי'],
-  notSet: ['', 'לא מחובר'],
-};
-function panelBot() {
-  const c = cfg();
-  return { title: 'בוט', sub: (S.demo ? 'הדגמה · ' : '') + esc(c.groupName || 'וואטסאפ'), html: botBody() };
-}
-function botBody() {
-  const c = cfg(), on = !!c.alertsOn, min = +c.alertMin || 5;
-  const head = '';
-  if (!c.hasBot || !c.groupId) {
-    return head + `<section class="box"><h3>חיבור בוט לקבוצה</h3><div class="hint" style="margin:4px 0 14px;font-size:15px">הבוט שולח לקבוצת החניכים תזכורת ${min} דקות לפני כל משבצת (בלי ארוחות והפסקות), ומעביר הודעות שתנסח מכאן.</div>
-      <button class="btn primary block" data-act="bot-wizard">${c.hasBot ? 'להמשיך בחיבור' : 'חיבור בוט'}</button></section>
-      <section class="box"><h3>הודעה לקבוצה</h3><div class="hint" style="margin:4px 0 12px">אפשר לנסח ולהעתיק גם בלי בוט.</div><button class="btn block" data-act="compose">${ic('pen', 18)} הודעה חדשה</button></section>`;
-  }
-  const st = S.botState;
-  const [cls, label] = !st ? ['', 'בודק…'] : st.startsWith('error:') ? ['bad', st.slice(6)] : (BOT_STATES[st] || ['warn', st]);
-  const h = S.ping && S.ping.health;
-  const stale = h && h.lastTick && Date.now() - h.lastTick > 20 * 60000;
-  let up = '';
-  if (!S.upcoming) up = '<div class="skel" style="margin:6px 0;height:50px"></div>';
-  else if (S.upcoming.error) up = `<div class="hint">${esc(S.upcoming.error)}</div>`;
-  else {
-    const now = Date.now();
-    const list = S.upcoming.filter(e => +new Date(e.start) > now).slice(0, 8);
-    up = list.length ? list.map(e => `<div class="line"><div class="t"><b>${esc(e.title)}</b><small>${sameDay(new Date(e.start), new Date()) ? '' : 'מחר '}${hm(e.start)} · ${!e.requires ? 'בלי נוכחות ובלי התראה' : !on ? 'ההתראות כבויות' : e.muted ? 'מושתק' : 'התראה ב-' + hm(+new Date(e.start) - alertMinOf(e) * 60000)}</small></div>
-      ${e.requires ? `<button class="xbtn" style="${on && !e.muted ? 'background:var(--gsoft);color:var(--green)' : ''}" data-act="mute" data-key="${esc(e.key)}" aria-label="${e.muted ? 'הפעלת התראה' : 'השתקה'}">${ic(e.muted ? 'bellOff' : 'bell', 18)}</button>` : `<span style="color:var(--faint)">${breakKind(e) === 'ign' ? '' : ic(breakKind(e), 18)}</span>`}</div>`).join('') : '<div class="hint">אין משבצות ב-24 השעות הקרובות</div>';
-  }
-  const log = S.log == null ? '<div class="skel" style="margin:6px 0;height:50px"></div>' : !S.log.length ? '<div class="hint">עוד לא נשלחו הודעות</div>' :
-    S.log.slice(0, 8).map(l => `<div class="log-item"><div class="meta"><span>${esc(l.kind === 'AI' ? 'הודעה' : l.kind)}</span><span dir="ltr">${esc(hm(l.time))} · ${esc(new Date(l.time).toLocaleDateString('he-IL'))}</span></div><p>${esc(l.text)}</p><div class="meta" style="margin:3px 0 0"><span>${esc(l.result)}</span></div></div>`).join('');
-  return head + `
-  ${stale ? `<div class="note err">${ic('bellOff', 18)}<div><b>ההתראות האוטומטיות לא רצות</b><div>הבדיקה האחרונה הייתה ${ago(h.lastTick)}. בהגדרות, תחת "גיבוי להתראות", יש קישור לשירות חינמי שמפעיל אותן כל דקה.</div></div></div>` : ''}
-  <section class="box">
-    <div class="line" style="padding-top:0"><span class="dot ${cls}"></span><div class="t"><b>${esc(label)}</b><small>שולח ל: ${esc(c.groupName)}${h && h.lastTick ? ` · בדיקה אחרונה ${ago(h.lastTick)}` : ''}</small></div></div>
-    <div class="row" style="margin-top:4px"><button class="btn sm" data-act="bot-test">הודעת בדיקה</button><button class="btn sm" data-act="bot-wizard">החלפת קבוצה</button><button class="btn sm" data-act="bot-off" style="flex:none">ניתוק</button></div>
-  </section>
-  <section class="box">
-    <h3>תזכורות לפני משבצת</h3>
-    <div class="line"><div class="t"><b>שליחה אוטומטית</b><small>ארוחות והפסקות מדולגות</small></div><label class="sw"><input type="checkbox" data-change="alerts" ${on ? 'checked' : ''}><i></i></label></div>
-    <div class="line"><div class="t"><b>כמה דקות לפני</b><small>אפשר לשנות גם לכל משבצת בנפרד</small></div>${alertSeg('alert-def', min)}</div>
-    <details><summary>נוסח התזכורת</summary><div>
-      <textarea id="tplTxt" style="min-height:90px;background:var(--card)">${esc(c.alertTemplate || DEF_TEMPLATE)}</textarea>
-      <div class="hint">משתנים: <code>{משבצת}</code> <code>{שעה}</code> <code>{מיקום}</code> <code>{דקות}</code></div>
-      <div class="row" style="margin-top:10px"><button class="btn sm" data-act="tpl-reset" style="background:var(--card)">ברירת מחדל</button><button class="btn sm primary" data-act="tpl-save">שמירה</button></div></div></details>
-    <div class="grp" style="font-size:17px;margin-top:6px">הקרובות</div>${up}
-  </section>
-  <section class="box"><h3>הודעה לקבוצה</h3><div class="hint" style="margin:4px 0 12px">כותבים בקצרה מה רוצים להגיד, והבוט מנסח לפי הלו״ז והנוכחות. שום דבר לא נשלח בלי אישור.</div>
-    <button class="btn primary block" data-act="compose">${ic('pen', 18)} הודעה חדשה</button></section>
-  <section class="box"><h3>נשלחו לאחרונה</h3>${log}</section>`;
-}
-function openBotWizard() {
-  const c = cfg();
-  let step = c.hasBot ? 'qr' : 'creds', poll = null, alive = true;
-  const sh = openSheet(`<div class="sh-head"><div class="t"><h2>חיבור בוט</h2><p id="wzSub"></p></div><button class="xbtn" data-act="close" aria-label="סגור">${ic('close', 18)}</button></div>
-    <div class="steps" id="wzSteps"></div><div class="sh-body" id="wzBody"></div>`, { onClose: () => { alive = false; clearTimeout(poll); refreshAll(); } });
-  const B = () => $('#wzBody', sh.el);
-  const setStep = s => {
-    step = s; clearTimeout(poll);
-    const idx = { creds: 0, qr: 1, group: 2, done: 3 }[s];
-    $('#wzSteps', sh.el).innerHTML = [0, 1, 2].map(i => `<i class="${i <= Math.min(idx, 2) ? 'on' : ''}"></i>`).join('');
-    $('#wzSub', sh.el).textContent = ['שלב 1 מתוך 3 · יצירת בוט', 'שלב 2 מתוך 3 · סריקת QR', 'שלב 3 מתוך 3 · בחירת קבוצה', 'מוכן'][idx];
-    ({ creds: drawCreds, qr: drawQr, group: drawGroup, done: drawDone })[s]();
-  };
-  function drawCreds() {
-    B().innerHTML = `<p style="color:var(--ink2);margin-bottom:8px">הבוט עובד דרך <b>Green-API</b>, שהוא חינמי לקבוצה אחת. פותחים חשבון פעם אחת ומעתיקים לכאן 3 ערכים.</p>
-      <ol style="padding-inline-start:20px;color:var(--ink2);line-height:1.7"><li>נכנסים ל-Green-API ונרשמים.</li><li><b>Create instance</b>, ובוחרים <b>Developer</b>.</li><li>מעתיקים מהמסך של ה-instance:</li></ol>
-      <a class="btn block" href="https://console.green-api.com" target="_blank" rel="noopener" style="margin:6px 0 4px;text-decoration:none">${ic('ext', 18)} לאתר של Green-API</a>
-      <label class="field"><span>idInstance</span><input type="text" id="wId" dir="ltr" inputmode="numeric" autocomplete="off" placeholder="7103123456" value="${esc(c.gaId || '')}"></label>
-      <label class="field"><span>apiTokenInstance</span><input type="password" id="wTok" dir="ltr" autocomplete="off"></label>
-      <label class="field"><span>apiUrl</span><input type="url" id="wUrl" dir="ltr" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(c.gaUrl || 'https://api.green-api.com')}"></label>
-      <div class="hint">אפשר גם להדביק בשדה הראשון קישור API מלא מהדוגמאות של Green-API, וכל השדות יתמלאו.</div>
-      <button class="btn primary block" data-x="save" style="margin-top:14px">המשך</button>`;
-  }
-  function drawQr() {
-    B().innerHTML = `<div style="text-align:center"><div class="qr" id="wQr"><span class="hint">טוען…</span></div>
-      <b style="font-size:17px">סורקים מהטלפון של מספר הבוט</b>
-      <ol style="text-align:right;padding-inline-start:20px;color:var(--ink2);line-height:1.7;margin-top:8px">
-        <li>פותחים וואטסאפ בטלפון שישמש כבוט (עדיף מספר נפרד).</li><li>הגדרות ← <b>מכשירים מקושרים</b> ← <b>קישור מכשיר</b>.</li><li>מכוונים את המצלמה לקוד. הוא מתחלף כל 20 שניות ומתרענן כאן לבד.</li></ol>
-      <button class="btn sm" data-x="back" style="margin-top:6px">חזרה לפרטים</button></div>`;
-    const tick = async () => {
-      if (!alive || step !== 'qr') return;
-      try {
-        const r = await API.call('botQr');
-        if (!alive || step !== 'qr') return;
-        if (r.type === 'alreadyLogged' || r.state === 'authorized') { haptic(20); toast('הבוט מחובר'); setStep('group'); return; }
-        const box = $('#wQr', sh.el);
-        if (box && r.type === 'qrCode') box.innerHTML = `<img alt="QR לחיבור הבוט" src="${r.demoSvg ? r.demoSvg : 'data:image/png;base64,' + esc(r.message)}">`;
-        else if (box && r.type === 'error') box.innerHTML = `<span class="hint" style="padding:16px">${esc(r.message || 'שגיאה')}</span>`;
-      } catch (e) { const box = $('#wQr', sh.el); if (box) box.innerHTML = `<span class="hint" style="padding:16px">${esc(e.message)}</span>`; }
-      poll = setTimeout(tick, S.demo ? 1500 : 3000);
-    };
-    tick();
-  }
-  async function drawGroup() {
-    B().innerHTML = `<div class="hint" style="margin:0 0 10px">מספר הבוט צריך כבר להיות בקבוצת החניכים. בוחרים אותה:</div><div id="wGroups"><div class="skel" style="margin:0 0 8px"></div><div class="skel" style="margin:0"></div></div><button class="btn sm block" data-x="reload" style="margin-top:10px">${ic('refresh', 16)} רענון הרשימה</button>`;
-    try {
-      const gs = await API.call('groups');
-      if (!alive) return;
-      $('#wGroups', sh.el).innerHTML = gs.length ? gs.map((g, i) => `<button class="pick ${g.id === cfg().groupId ? 'on' : ''}" data-x="pick" data-i="${i}">${ic('users', 20)}<span style="flex:1">${esc(g.name)}</span></button>`).join('') : '<div class="empty">לא נמצאו קבוצות. הוסף את מספר הבוט לקבוצה וחכה דקה-שתיים.</div>';
-      B()._groups = gs;
-    } catch (e) { $('#wGroups', sh.el).innerHTML = `<div class="note err" style="margin:0">${esc(e.message)}</div>`; }
-  }
-  function drawDone() {
-    B().innerHTML = `<div style="text-align:center;padding:20px 0"><div style="width:64px;height:64px;border-radius:18px;background:var(--okbg);color:var(--ok);display:grid;place-items:center;margin:0 auto 14px">${ic('check', 34, 2.4)}</div>
-      <h2 style="font-family:var(--serif);font-size:26px;font-weight:500">הבוט מחובר</h2><p class="hint" style="font-size:15.5px">מעכשיו הוא שולח ל"${esc(cfg().groupName)}" תזכורת ${+cfg().alertMin || 5} דקות לפני כל משבצת.</p>
-      <button class="btn primary block" data-x="test" style="margin-top:16px">${ic('send', 18)} הודעת בדיקה</button><button class="btn block" data-x="close" style="margin-top:10px">סיום</button></div>`;
-  }
-  sh.el.addEventListener('click', async e => {
-    const x = e.target.closest('[data-x]'); if (!x) return;
-    const k = x.dataset.x;
-    if (k === 'save') {
-      const idv = $('#wId', sh.el).value.trim();
-      const payload = /waInstance/.test(idv) ? { paste: idv } : { gaId: idv, gaToken: $('#wTok', sh.el).value.trim(), gaUrl: $('#wUrl', sh.el).value.trim() };
-      if (!payload.paste && (!payload.gaId || (!payload.gaToken && !c.hasBot))) { toast('חסר idInstance או apiTokenInstance', 'err'); return; }
-      await withBusy(x, async () => {
-        try { const r = await API.call('botSave', payload); S.ping = { ...(S.ping || {}), settings: r.settings }; setStep(r.state === 'authorized' ? 'group' : 'qr'); }
-        catch (err) { toast(err.message, 'err'); }
-      })();
-    }
-    if (k === 'back') setStep('creds');
-    if (k === 'reload') drawGroup();
-    if (k === 'pick') {
-      const g = B()._groups[+x.dataset.i];
-      try { const s = await API.call('botGroup', { id: g.id, name: g.name }); S.ping = { ...(S.ping || {}), settings: s }; setStep('done'); }
-      catch (err) { toast(err.message, 'err'); }
-    }
-    if (k === 'test') withBusy(x, async () => { try { await API.call('testBot'); toast(S.demo ? 'הדגמה: נרשם, לא נשלח באמת' : 'נשלח, בדוק בקבוצה'); } catch (err) { toast(err.message, 'err'); } })();
-    if (k === 'close') sh.close();
-  });
-  setStep(step);
-}
-
 /* ═════════ SETTINGS ═════════ */
 function panelSettings() { return { title: 'הגדרות', sub: S.demo ? 'הדגמה' : '', html: settingsBody() }; }
 function calStatusHTML() {
@@ -1956,30 +1698,22 @@ function calStatusHTML() {
 }
 function settingsBody() {
   const c = cfg(), p = S.ping || {};
-  const tickUrl = p.tickUrlPath ? location.origin + p.tickUrlPath : '';
-  const h = p.health;
-  return `${S.demo && FRAMED ? '<div class="note info">זו תצוגה מקדימה עם נתונים לדוגמה. כדי לחבר את היומן והבוט, מעלים את התיקייה ל-Netlify לפי ה-README.</div>' : ''}
+  return `${S.demo && FRAMED ? '<div class="note info">זו תצוגה מקדימה עם נתונים לדוגמה. באתר האמיתי ב-Netlify הנתונים מגיעים מיומן המכינה.</div>' : ''}
   <section class="box">
     <h3>יומן</h3>
     ${calStatusHTML()}
     <div class="hint" style="margin-top:2px">המשבצות נטענות מיומן המכינה. שינויים ביומן מופיעים כאן תוך דקה.</div>
   </section>
   <section class="box">
-    <h3>התראות לקבוצה</h3>
-    <div class="hint" style="margin:2px 0 10px">${c.alertsOn ? 'כמה זמן לפני כל משבצת הבוט שולח התראה. כדי לשנות משבצת אחת: לחיצה ארוכה עליה בלו״ז.' : 'ההתראות כבויות כרגע (אפשר להפעיל בחלונית הבוט).'}</div>
-    ${alertSeg('alert-def', +c.alertMin || 5).replace('seg aseg', 'seg aseg wide')}
-  </section>
-  <section class="box">
     <h3>התעלמות בנוכחות</h3>
-    <div class="hint" style="margin:0">משבצת שהשם שלה מכיל אחת מהמילים האלה לא דורשת נוכחות, לא מקבלת תזכורת ומופיעה בלו״ז בצהוב. ארוחות (עם סכין ומזלג) והתארגנות/מקלחות (עם מקלחת) תמיד נחשבות הפסקה, וכך גם אירועים של כל היום.</div>
+    <div class="hint" style="margin:0">משבצת שהשם שלה מכיל אחת מהמילים האלה לא דורשת נוכחות ומופיעה בלו״ז בצהוב. ארוחות (עם סכין ומזלג) והתארגנות/מקלחות (עם מקלחת) תמיד נחשבות הפסקה, וכך גם אירועים של כל היום.</div>
     <label class="field"><textarea id="fSkip" style="min-height:76px">${esc(c.skipWords || DEF_SKIP)}</textarea></label>
     <button class="btn sm" data-act="save-skip" style="margin-top:10px">שמירה</button>
   </section>
   <section class="box">
-    <h3>הודעות</h3>
-    <label class="field"><span>חתימה בסוף הודעות (לא חובה)</span><input type="text" id="fSig" value="${esc(c.signature || '')}" placeholder="למשל: צוות המכינה"></label>
+    <h3>הודעת חסרים</h3>
+    <label class="field"><span>חתימה בסוף ההודעה (לא חובה)</span><input type="text" id="fSig" value="${esc(c.signature || '')}" placeholder="למשל: צוות המכינה"></label>
     <button class="btn sm" data-act="save-sig" style="margin-top:10px">שמירה</button>
-    <div class="line" style="margin-top:8px"><span class="dot ${p.ai ? 'ok' : 'warn'}"></span><div class="t"><b>ניסוח הודעות</b><small>${p.ai ? 'פועל' : 'עוד לא פעיל. ב-Netlify: Project configuration ← AI ← Enable, ואז פרסום מחדש'}</small></div></div>
   </section>
   ${!S.demo ? `<section class="box">
     <h3>אבטחה</h3>
@@ -1987,15 +1721,11 @@ function settingsBody() {
     <div class="row" style="margin-top:10px"><button class="btn sm" data-act="change-pw">שינוי סיסמה</button><button class="btn sm" data-act="logout">התנתקות מהמכשיר</button></div>
     <div class="hint">שינוי סיסמה מנתק את כל שאר המכשירים.</div>
   </section>
-  <section class="box">
-    <details style="margin:0;background:none;border:0"><summary style="padding:0;font-family:var(--serif);font-size:19px;font-weight:500">גיבוי להתראות</summary><div style="padding:10px 0 0">
-      <p>הבדיקה האוטומטית רצה ב-Netlify כל דקה.${h && h.lastTick ? ` הבדיקה האחרונה: <b>${ago(h.lastTick)}</b>.` : ''} אם היא לא רצה, פותחים חשבון חינמי ב-<a href="https://cron-job.org" target="_blank" rel="noopener">cron-job.org</a> ויוצרים משימה "Every minute" עם הקישור הזה. את הקישור שומרים בסוד:</p>
-      <div class="row" style="flex-wrap:nowrap;margin-top:8px"><input type="text" dir="ltr" readonly value="${esc(tickUrl)}" style="font-size:13px"><button class="btn sm" data-act="copy-tick" style="flex:none">${ic('copy', 16)}</button></div></div></details>
   </section>` : ''}
   <section class="box">
     <h3>טיפים</h3>
     <details><summary><span class="n">1</span>רענון</summary><div>מושכים את המסך למטה מלמעלה. הנתונים מתרעננים גם לבד כשחוזרים לאפליקציה.</div></details>
-    <details><summary><span class="n">2</span>כפתורים</summary><div>למעלה: הגדרות, חניכים ו-+ לנוכחות בלי משבצת. למטה: עיפרון להודעה לקבוצה, בוט, ו"היום" שמחזיר לעכשיו.</div></details>
+    <details><summary><span class="n">2</span>כפתורים</summary><div>למעלה: הגדרות, חניכים ו-+ לנוכחות בלי משבצת. למטה: סטטוס הסנכרון עם היומן (לחיצה מסנכרנת עכשיו), ו"היום" שמחזיר לעכשיו.</div></details>
     <details><summary><span class="n">3</span>נוכחות בלי משבצת</summary><div>ה-+ שבמסך הלו״ז פותח רישום נוכחות חופשי, למשל למפקד או לטיול.</div></details>
     <details><summary><span class="n">4</span>התקנה בטלפון</summary><div><b>אייפון:</b> ב-Safari ← שיתוף ← <b>הוסף למסך הבית</b>. <b>אנדרואיד:</b> ב-Chrome ← ⋮ ← <b>התקן אפליקציה</b>.</div></details>
     ${S.demo ? '<button class="btn sm block" data-act="demo-reset" style="margin-top:12px">איפוס נתוני ההדגמה</button>' : ''}
@@ -2023,7 +1753,7 @@ const ACTS = {
   },
   'sel-day': el => { const d = dayStart(new Date(+el.dataset.t)); if (d.getTime() === S.day.getTime()) return; haptic(5); goToDay(d); },
   adhoc: () => openAdhoc(),
-  compose: () => openCompose(),
+  'sync-now': () => { haptic(5); S.eventsDay = null; refreshAll(); },
   'open-ev': el => openAttendance(el.dataset.key),
   'ev-opts': el => openEventOpts(el.dataset.key),
   /* ✓ in the attendance sheet: send what's marked right now, then close */
@@ -2063,28 +1793,6 @@ const ACTS = {
       catch (e) { toast(e.message, 'err'); }
     });
   },
-  'bot-wizard': () => openBotWizard(),
-  'bot-test': async el => {
-    if (!await confirmBox({ title: 'לשלוח הודעת בדיקה לקבוצה?', text: 'בדיקה: הבוט של אפליקציית הנוכחות מחובר לקבוצה', ok: 'שלח' })) return;
-    withBusy(el, async () => { try { await API.call('testBot'); toast(S.demo ? 'הדגמה: נרשם, לא נשלח באמת' : 'נשלח, בדוק בקבוצה'); loadBot(); } catch (e) { toast(e.message, 'err'); } })();
-  },
-  'bot-off': async () => {
-    if (!await confirmBox({ title: 'לנתק את הבוט?', text: 'התזכורות יפסיקו. אפשר לחבר שוב בכל רגע.', ok: 'ניתוק', danger: true })) return;
-    try { const s = await API.call('botDisconnect'); S.ping = { ...(S.ping || {}), settings: s }; S.botState = null; render(); toast('הבוט נותק'); } catch (e) { toast(e.message, 'err'); }
-  },
-  'alert-def': async el => {
-    const v = +el.dataset.v, prev = +cfg().alertMin || 5;
-    if (v === prev) return;
-    S.ping = { ...(S.ping || {}), settings: { ...cfg(), alertMin: v } }; haptic(4); render();
-    try { await saveSettings({ alertMin: v }, `התראה ${minTxt(v)} לפני כל משבצת`); } catch (e) { S.ping.settings.alertMin = prev; render(); toast(e.message, 'err'); }
-  },
-  'tpl-save': el => withBusy(el, async () => { try { await saveSettings({ alertTemplate: $('#tplTxt').value }); } catch (e) { toast(e.message, 'err'); } })(),
-  'tpl-reset': () => { $('#tplTxt').value = DEF_TEMPLATE; },
-  mute: async el => {
-    const key = el.dataset.key, ev = Array.isArray(S.upcoming) && S.upcoming.find(e => e.key === key); if (!ev) return;
-    try { await API.call('setFlag', { key, field: 'muted', value: !ev.muted }); ev.muted = !ev.muted; const e2 = S.events.find(e => e.key === key); if (e2) e2.muted = ev.muted; haptic(); render(); toast(ev.muted ? 'התזכורת הושתקה' : 'התזכורת הופעלה'); }
-    catch (e) { toast(e.message, 'err'); }
-  },
   'save-skip': el => withBusy(el, async () => { try { await saveSettings({ skipWords: $('#fSkip').value }); S.eventsDay = null; loadEvents(true); } catch (e) { toast(e.message, 'err'); } })(),
   'save-sig': el => withBusy(el, async () => { try { await saveSettings({ signature: $('#fSig').value }); } catch (e) { toast(e.message, 'err'); } })(),
   'change-pw': el => withBusy(el, async () => {
@@ -2092,10 +1800,9 @@ const ACTS = {
     try { const r = await API.call('changePw', { newPw: v }); S.token = r.token; store.set('token', r.token); $('#fPw').value = ''; toast('הסיסמה שונתה'); } catch (e) { toast(e.message, 'err'); }
   })(),
   logout: async () => { if (await confirmBox({ title: 'להתנתק מהמכשיר הזה?', ok: 'התנתקות', danger: true })) logout(false); },
-  'copy-tick': async () => toast(await copyText(location.origin + (S.ping || {}).tickUrlPath) ? 'הועתק' : 'לא הצלחתי להעתיק'),
   'demo-reset': async () => {
     if (!await confirmBox({ title: 'לאפס את נתוני ההדגמה?', ok: 'איפוס', danger: true })) return;
-    store.del('demo'); store.del('pending'); Demo.init(); S.trainees = seedTrainees(); S.events = []; S.eventsDay = null; S.week = null; S.log = null; refreshAll();
+    store.del('demo'); store.del('pending'); Demo.init(); S.trainees = seedTrainees(); S.events = []; S.eventsDay = null; S.week = null; refreshAll();
   },
   'gate-retry': () => showGate(),
   'gate-demo': () => { S.demo = true; Demo.init(); enterApp(); },
@@ -2124,10 +1831,6 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', async e => {
   const el = e.target.closest('[data-change]'); if (!el) return;
-  if (el.dataset.change === 'alerts') {
-    try { await saveSettings({ alertsOn: el.checked }, el.checked ? 'התזכורות הופעלו' : 'התזכורות כובו'); render(); }
-    catch (err) { el.checked = !el.checked; toast(err.message, 'err'); }
-  }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { const t = topSheet(); if (t) t.close(); } });
 window.addEventListener('online', () => { flushPending(); if (S.cur) queueSave(); });
@@ -2266,7 +1969,7 @@ function setupBigScreen() {
 
 /* ═════════ boot ═════════ */
 setupBigScreen();
-$('#bbPen').innerHTML = ic('pen', 23); $('#bbBot').innerHTML = ic('bot', 24);
+renderSync(); setInterval(renderSync, 30000);
 try { Object.keys(localStorage).filter(k => k.startsWith('nc2.ev:') && k.slice(7) < dkey(addDays(new Date(), -14))).forEach(k => localStorage.removeItem(k)); } catch (e) {}
 if (S.demo) { Demo.init(); S.kis = Demo.db.kis; enterApp(); }
 else if (S.token) enterApp();
