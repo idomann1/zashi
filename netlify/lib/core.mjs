@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import { getStore } from '@netlify/blobs';
 import { parseICS, expand, localDate, localHM, localWeekday, DEFAULT_TZ } from './ical.mjs';
 
-export const VERSION = '2.5.0';
+export const VERSION = '2.6.0';
 // יומן המכינה – קבוע באפליקציה
 export const ICAL_URL = 'https://calendar.google.com/calendar/ical/713d99d4679457d06e2857710ef7f613fff7115c84498e13d3c2ccd6da11d50c%40group.calendar.google.com/public/basic.ics';
 const TZ = DEFAULT_TZ;
@@ -224,7 +224,17 @@ async function saveAttendance(r) {
   return { counts: c, updated: rec.updated };
 }
 
-/* ═══════════ WhatsApp (Green-API) ═══════════ */
+/* ═══════════ daily summary ═══════════ */
+const counted = c => !!c && c.total > 0 && c.u < c.total; // a slot counts once someone in it was marked
+// a whole day in one line: present on average (late counts as present) out of the average expected
+export function sumCounts(list) {
+  const cs = list.filter(counted);
+  if (!cs.length) return null;
+  const s = cs.reduce((o, c) => { o.in += c.p + c.l; o.total += c.total; o.a += c.a; o.l += c.l; o.e += c.e; return o; }, { in: 0, total: 0, a: 0, l: 0, e: 0 });
+  return { n: cs.length, present: +(s.in / cs.length).toFixed(2), total: +(s.total / cs.length).toFixed(2), pct: Math.round(s.in / s.total * 100), a: s.a, l: s.l, e: s.e };
+}
+
+/* ═══════════ actions ═══════════ */
 const ACTIONS = {
   async ping() {
     return { version: VERSION, settings: publicSettings(await getSettings()) };
@@ -281,6 +291,15 @@ const ACTIONS = {
     const from = Date.parse(r.from), to = Date.parse(r.to);
     const recs = await daysRecords(datesBetween(from, to));
     return Object.entries(recs).map(([key, v]) => ({ key, ...v })).filter(v => Date.parse(v.start) >= from && Date.parse(v.start) < to);
+  },
+  async days(r) { // the calendar in settings: one summary per day that has attendance
+    const from = Date.parse(r.from), to = Date.parse(r.to);
+    if (!(to > from)) throw httpErr('bad', 'טווח תאריכים לא תקין');
+    const dates = datesBetween(from, to);
+    const maps = await Promise.all(dates.map(d => getJ('day/' + d, {})));
+    const out = {};
+    dates.forEach((d, i) => { const sm = sumCounts(Object.values(maps[i] || {}).map(x => x && x.counts)); if (sm) out[d] = sm; });
+    return out;
   },
   trainees: getTrainees,
   async saveTrainees(r) {

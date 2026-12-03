@@ -302,6 +302,59 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;bac
 .pbar{display:flex;height:5px;border-radius:9px;overflow:hidden;background:var(--soft);margin:10px 0 2px}
 .pbar i{display:block;height:100%;transition:width .4s var(--ease-out)}
 .pbar .ok{background:var(--ok)}.pbar .late{background:#c9962e}.pbar .bad{background:var(--bad)}.pbar .exc{background:var(--exc)}
+/* daily summary */
+.sum-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:4px 2px 0}
+.sum-hero .big{display:flex;align-items:flex-end;gap:10px}
+.sum-hero .big b{font-family:var(--serif);font-size:58px;font-weight:500;line-height:.9;color:var(--green);font-variant-numeric:lining-nums tabular-nums}
+.sum-hero .big span{font-size:15px;color:var(--ink2);line-height:1.3;padding-bottom:3px}
+.sum-hero .pct{text-align:left;line-height:1.1}
+.sum-hero .pct b{display:block;font-family:var(--serif);font-size:30px;font-weight:500;font-variant-numeric:lining-nums tabular-nums}
+.sum-hero .pct span{font-size:13.5px;color:var(--muted)}
+.stats.four{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:14px}
+.stat.kis{background:var(--kisbg);border-color:transparent}.stat.kis b{color:var(--kis)}
+.sum-note{font-size:14px;color:var(--muted);margin-top:10px}
+.slotrow{display:flex;align-items:center;gap:12px;width:100%;padding:11px 2px;border-bottom:1px solid var(--line);text-align:right}
+.slotrow .tm{flex:none;width:44px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+.slotrow .sr-main{flex:1;min-width:0}
+.slotrow .sr-main b{display:block;font-size:15.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slotrow .sr-main .pbar{margin:6px 0 0;height:4px}
+.slotrow .sr-n{flex:none;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.slotrow .sr-n b{font-family:var(--serif);font-size:19px;font-weight:500;color:var(--ink)}
+.slotrow:active{background:var(--soft2)}
+.sh-foot[hidden]{display:none}
+.sh-body .skel{margin-left:0;margin-right:0}
+.tr-name small.wrap{white-space:normal;line-height:1.35;margin-top:1px}
+.tr .cnt{flex:none;min-width:26px;height:26px;padding:0 7px;border-radius:99px;display:grid;place-items:center;font-size:13.5px;font-weight:700}
+.cnt.a{background:var(--badbg);color:var(--bad)}.cnt.l{background:var(--latebg);color:var(--late)}.cnt.e{background:var(--excbg);color:var(--exc)}
+.sum-good{display:flex;align-items:center;gap:9px;padding:13px 2px;color:var(--ok);font-weight:600;border-bottom:1px solid var(--line)}
+/* the calendar in settings */
+.calm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.calm-head h3{margin:0}
+.calm-nav{display:flex;align-items:center;gap:4px}
+.calm-nav b{min-width:104px;text-align:center;font-size:15.5px;font-weight:600}
+.calm-nav button{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--ink)}
+.calm-nav button:disabled{opacity:.35}
+.calm-dow,.calm-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.calm-dow span{font-size:12.5px;color:var(--muted);padding-bottom:4px}
+.calm-dow span:last-child{color:var(--green)}
+.calm-grid.in{animation:calmIn .32s var(--ease-out)}
+@keyframes calmIn{from{opacity:.25;transform:translateX(var(--calm-dx,0))}to{opacity:1;transform:none}}
+.cd{height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:14px;transition:background .18s,transform .12s var(--ease-out)}
+.cd b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15.5px;font-weight:600;font-variant-numeric:lining-nums tabular-nums;transition:background .18s,color .18s}
+.cd i{font-style:normal;font-size:10.5px;font-weight:700;height:12px;line-height:12px;font-variant-numeric:tabular-nums}
+.cd i.ok{color:var(--ok)}.cd i.late{color:var(--late)}.cd i.bad{color:var(--bad)}
+.cd.today b{color:var(--green)}
+.cd.on b{background:var(--ink);color:var(--card)}
+.cd.today.on b{background:var(--green)}
+.cd:disabled{color:var(--faint)}
+.cd:not(:disabled):active{transform:scale(.92)}
+.calm-sel{margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
+.calm-sel .cs-t b{display:block;font-weight:700;font-size:16px}
+.calm-sel .cs-t small{font-size:13.5px;color:var(--muted)}
+.cs-avg{display:flex;align-items:center;gap:12px;margin:10px 0 12px}
+.cs-avg>b{font-family:var(--serif);font-size:38px;font-weight:500;line-height:1;color:var(--green);font-variant-numeric:lining-nums tabular-nums}
+.cs-avg span{font-size:14.5px;color:var(--ink2);line-height:1.35}
+.cs-avg span small{display:block;color:var(--muted);font-size:13.5px}
 .save-ind{font-size:13px;color:var(--muted);min-height:18px}
 .save-ind.err{color:var(--bad)}
 .att-tools{display:flex;gap:8px;margin:8px 0 2px;align-items:center}
@@ -357,6 +410,20 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;bac
 .syncpill small{font-size:13.5px;color:var(--muted)}
 .todaybtn{height:56px;padding:0 24px;border-radius:99px;background:rgba(255,252,245,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:0 6px 18px -12px rgba(40,30,10,.35);font-family:var(--serif);font-size:20px;font-weight:700;transition:transform .12s var(--ease-out)}
 .todaybtn:active{transform:scale(.95)}
+/* past days: the day's average sits above the bottom buttons */
+.daycard{position:fixed;z-index:29;left:16px;right:16px;max-width:608px;margin:0 auto;bottom:calc(max(12px, calc(var(--safe-b) - 6px)) + 66px);display:flex;align-items:center;gap:13px;padding:11px 16px 11px 11px;border-radius:22px;background:rgba(255,252,245,.95);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:0 10px 26px -16px rgba(40,30,10,.45);opacity:0;transform:translateY(14px) scale(.97);pointer-events:none;transition:opacity .28s var(--ease-out),transform .42s cubic-bezier(.32,.72,0,1)}
+.daycard.show{opacity:1;transform:none;pointer-events:auto}
+.daycard[hidden]{display:none}
+.dc-num{flex:none;min-width:54px;text-align:center;line-height:1}
+.dc-num b{display:block;font-family:var(--serif);font-size:33px;font-weight:500;font-variant-numeric:lining-nums tabular-nums;color:var(--green)}
+.dc-num span{font-size:12.5px;color:var(--muted)}
+.dc-t{flex:1;min-width:0}
+.dc-t b{display:block;font-size:15.5px;font-weight:700}
+.dc-t small{display:block;font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-t .pbar{margin:7px 0 0;height:4px}
+.daycard.none .dc-t b{color:var(--ink2);font-weight:600}
+.daycard .btn{flex:none;height:44px;padding:0 15px;border-radius:14px;font-size:15px}
+body.dc-on #view{padding-bottom:calc(var(--safe-b) + 170px)}
 
 /* ── pull to refresh ── */
 .ptr{position:fixed;top:calc(var(--safe-t) + 6px);left:50%;z-index:40;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;color:var(--green);opacity:0;transform:translateY(-50px);pointer-events:none;box-shadow:0 6px 16px -8px rgba(40,30,10,.4);visibility:hidden}
@@ -413,6 +480,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;bac
   <button class="caps syncpill" id="syncPill" data-act="sync-now" aria-live="polite"></button>
   <button class="todaybtn" data-act="now">היום</button>
 </nav>
+<div class="daycard" id="dayCard" aria-live="polite" hidden></div>
 <div class="ptr" id="ptr" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="bigscreen" id="bigscreen"></div>
@@ -420,7 +488,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;bac
 <script>
 'use strict';
 {
-const VERSION = '2.5.0';
+const VERSION = '2.6.0';
 const DEF_SKIP = 'ארוחת, ארוחה, סעודה, הפסקה, הפסקת, breakfast, lunch, dinner, break';
 const SEED = [
   ['הרטוב','בנימין','m'],['מור יוסף','אביה','f'],['שרגאי','כרמל','f'],['סויסה','נועם','f'],['לרמן','נטע טליה','f'],
@@ -581,7 +649,7 @@ const DEMO_SHABBAT = [
 const DEMO_ALLDAY = { 1: 'יום שטח', 5: 'יציאה לשבת בית' };
 const Demo = {
   db: null,
-  init() { this.db = store.get('demo', null); if (!this.db || this.db.v !== 5) { this.db = this.seed(); this.save(); } },
+  init() { this.db = store.get('demo', null); if (!this.db || this.db.v !== 6) { this.db = this.seed(); this.save(); } },
   save() { store.set('demo', this.db); },
   skip(title) { const t = title.toLowerCase(); return BUILTIN_BREAK.some(w => t.includes(w)) || String(this.db.settings.skipWords || '').split(/[,\n]/).map(w => w.trim().toLowerCase()).filter(Boolean).some(w => t.includes(w)); },
   dayEvents(day) {
@@ -613,11 +681,11 @@ const Demo = {
     return r;
   },
   seed() {
-    const wk = wkey(new Date());
-    this.db = { v: 5, trainees: seedTrainees(), att: {}, flags: { requires: {} }, kis: { [wk]: { m: 't8', f: 't19' } },
+    const tr = seedTrainees(), g = x => tr.filter(t => t.gender === x).map(t => t.id), wk = n => wkey(addDays(new Date(), -7 * n));
+    this.db = { v: 6, trainees: tr, att: {}, flags: { requires: {} }, kis: { [wk(0)]: { m: 't8', f: 't19' }, [wk(1)]: { m: g('m')[2], f: g('f')[5] }, [wk(2)]: { m: g('m')[10], f: g('f')[14] } },
       settings: { icalUrl: 'https://calendar.google.com/calendar/ical/demo/basic.ics', calName: 'לו״ז מכינה (הדגמה)', skipWords: DEF_SKIP, signature: '' } };
     const now = Date.now();
-    for (let i = 6; i >= 0; i--) {
+    for (let i = 20; i >= 0; i--) {
       this.dayEvents(addDays(dayStart(new Date()), -i)).forEach((ev, j) => {
         if (!ev.requires || new Date(ev.end).getTime() > now) return;
         const marks = {};
@@ -658,6 +726,12 @@ const Demo = {
       case 'saveAttendance': { const r = this.record(d.event, d.audience, d.marks, d.key); db.att[d.key] = r; this.save(); return { counts: r.counts, updated: r.updated }; }
       case 'deleteAdhoc': delete db.att[d.key]; this.save(); return true;
       case 'calStatus': return { ok: true, name: 'לו״ז מכינה (הדגמה)', events: 214, upcoming: 236, fetchedAt: Date.now() - 50000 };
+      case 'days': {
+        const by = {};
+        Object.values(db.att).forEach(r => { const t = new Date(r.start); if (t >= new Date(d.from) && t < new Date(d.to)) (by[dkey(t)] = by[dkey(t)] || []).push(r.counts); });
+        const out = {}; Object.entries(by).forEach(([k, cs]) => { const sm = sumCounts(cs); if (sm) out[k] = sm; });
+        return out;
+      }
       case 'range': return Object.entries(db.att).filter(([, r]) => r.start >= d.from && r.start < d.to).map(([key, r]) => ({ key, ...r }));
       case 'trainees': return db.trainees;
       case 'saveTrainees': db.trainees = d.list; this.save(); return db.trainees;
@@ -806,7 +880,7 @@ function logout(expired) {
   showGate();
 }
 async function showGate() {
-  S.inApp = false; $('#bottombar').hidden = true;
+  S.inApp = false; $('#bottombar').hidden = true; renderDayCard();
   $('#view').innerHTML = `<div class="gate page"><div class="logo">${ic('sqcheck', 32, 2)}</div><h1 class="wordmark">צאשי</h1><p>טוען…</p></div>`;
   let st;
   try { st = await API.call('status'); }
@@ -867,7 +941,7 @@ function openPanel(name) {
   try { if (hadPanel) history.replaceState({ panel: name }, ''); else history.pushState({ panel: name }, ''); } catch (e) {}
   renderPanel();
   if (name === 'people') loadWeek();
-  if (name === 'settings') loadCalStatus(false);
+  if (name === 'settings') { loadCalStatus(false); loadMonth(); }
 }
 function renderPanel() {
   if (!S.panel || !S.panelSheet || S.panelSheet.closed) return;
@@ -894,6 +968,7 @@ function render(force) {
   if (S.allAnim) { const a = S.allAnim; S.allAnim = null; animateAllRow(a); }
   if (S.slide) startSlide();
   afterTodayRender();
+  renderDayCard();
   renderPanel();
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (S.pendingRender && !isEditing()) render(); }, 120));
@@ -904,7 +979,7 @@ document.addEventListener('focusout', () => setTimeout(() => { if (S.pendingRend
   let y0 = null, d = 0, active = false;
   document.addEventListener('touchstart', e => {
     y0 = null;
-    if (e.touches.length > 1 || STACK.length || window.scrollY > 0 || !S.inApp || e.target.closest('#bottombar,.caps,input,textarea')) return;
+    if (e.touches.length > 1 || STACK.length || window.scrollY > 0 || !S.inApp || e.target.closest('#bottombar,#dayCard,.caps,input,textarea')) return;
     y0 = e.touches[0].clientY; d = 0; active = false;
   }, { passive: true });
   document.addEventListener('touchmove', e => {
@@ -1333,7 +1408,7 @@ function afterTodayRender() {
 
 /* ═════════ ATTENDANCE ═════════ */
 const inAud = (t, aud) => t.active && (aud === 'all' || t.gender === aud);
-const findEv = key => S.events.find(e => e.key === key) || (S.adhocDraft && S.adhocDraft.key === key && S.adhocDraft) || (Array.isArray(S.upcoming) && S.upcoming.find(e => e.key === key));
+const findEv = key => S.events.find(e => e.key === key) || (S.adhocDraft && S.adhocDraft.key === key && S.adhocDraft) || (Array.isArray(S.upcoming) && S.upcoming.find(e => e.key === key)) || (S.sumEvs || []).find(e => e.key === key);
 const STATUS = { p: 'נוכח/ת', a: 'חסר/ה', l: 'איחור', e: 'באישור' };
 function attPeople(A) {
   const kis = kisSet(A.ev.start);
@@ -1374,6 +1449,7 @@ async function openAttendance(key) {
       S.adhocDraft = null;
     }
     S.cur = null; if (S.tab === 'today') render();
+    if (S.afterAtt) S.afterAtt();
   } });
   renderAtt();
   if (!pend[key] && !ev.fresh) {
@@ -1504,7 +1580,6 @@ function buildAbsentMsg(A) {
   if (kis.length) lines.push(`כיסופים: ${kis.map(fullName).join(', ')}`);
   if (!g.a.length && !g.l.length) lines.unshift(A.audience === 'f' ? 'כולן הגיעו' : 'כולם הגיעו');
   out.push('', ...lines);
-  if (cfg().signature) out.push('', cfg().signature);
   return { text: out.join('\n'), unmarked: g.u };
 }
 function openAbsentMsg() {
@@ -1600,6 +1675,187 @@ function openEventOpts(key) {
     if (x.dataset.x === 'open') { sh.close(); openAttendance(key); }
   });
 }
+
+/* ═════════ DAY SUMMARY ═════════ */
+const counted = c => !!c && c.total > 0 && c.u < c.total; // a slot counts once someone in it was marked
+// a whole day in one line: present on average (late counts as present) out of the average expected
+function sumCounts(list) {
+  const cs = list.filter(counted);
+  if (!cs.length) return null;
+  const s = cs.reduce((o, c) => { o.in += c.p + c.l; o.total += c.total; o.a += c.a; o.l += c.l; o.e += c.e; return o; }, { in: 0, total: 0, a: 0, l: 0, e: 0 });
+  return { n: cs.length, present: +(s.in / cs.length).toFixed(2), total: +(s.total / cs.length).toFixed(2), pct: Math.round(s.in / s.total * 100), a: s.a, l: s.l, e: s.e };
+}
+const addCounts = cs => cs.filter(counted).reduce((o, c) => { ['p', 'a', 'l', 'e', 'u', 'total'].forEach(k => { o[k] += c[k] || 0; }); return o; }, { p: 0, a: 0, l: 0, e: 0, u: 0, total: 0 });
+const tone = pct => pct >= 90 ? 'ok' : pct >= 75 ? 'late' : 'bad';
+const nSlots = n => plural(n, 'משבצת אחת', 'משבצות');
+const dayTitle = d => fmt(d, { weekday: 'long', day: 'numeric', month: 'long' });
+
+/* past days: a card above the bottom buttons with the day's average */
+function renderDayCard() {
+  const el = $('#dayCard'); if (!el) return;
+  const evs = S.eventsDay === S.day.getTime() ? S.events : [];
+  const show = S.inApp && S.day < dayStart(new Date()) && !(S.evLoading && !evs.length) && !(S.evError && !evs.length);
+  document.body.classList.toggle('dc-on', show);
+  if (!show) {
+    if (!el.classList.contains('show')) { el.hidden = true; return; }
+    el.classList.remove('show'); clearTimeout(el._t); el._t = setTimeout(() => { if (!el.classList.contains('show')) el.hidden = true; }, 420);
+    return;
+  }
+  const cs = evs.filter(e => e.att && e.att.counts).map(e => e.att.counts), sm = sumCounts(cs);
+  el.classList.toggle('none', !sm);
+  el.innerHTML = sm
+    ? `<div class="dc-num"><b>${Math.round(sm.present)}</b><span>מתוך ${Math.round(sm.total)}</span></div>
+       <div class="dc-t"><b>ממוצע נוכחות</b><small>${sm.pct}% · ${nSlots(sm.n)}</small>${pbar(addCounts(cs))}</div>
+       <button class="btn primary" data-act="day-sum">סיכום יומי</button>`
+    : `<div class="dc-num" style="color:var(--faint)">${ic('cal', 26, 1.6)}</div><div class="dc-t"><b>לא נרשמה נוכחות</b><small>אין נתונים ליום הזה</small></div>`;
+  clearTimeout(el._t);
+  if (el.hidden) { el.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show'))); }
+  else el.classList.add('show');
+}
+
+/* who missed, who was late, who had a permit, who was away on kisufim: everything about one day */
+function buildDaySum(recs, day) {
+  const rs = recs.filter(r => counted(r.counts)).sort((a, b) => a.start < b.start ? -1 : a.start > b.start ? 1 : 0);
+  const ppl = {}, seen = new Set(), kis = new Set(kisSet(day));
+  rs.forEach(r => Object.entries(r.marks || {}).forEach(([id, m]) => {
+    if (!m || !byId(id)) return;
+    if (m.s === 'k') { kis.add(id); return; }
+    seen.add(id);
+    if (!['a', 'l', 'e'].includes(m.s)) return;
+    const x = ppl[id] = ppl[id] || { a: [], l: [], e: [] };
+    x[m.s].push({ r, n: m.n || '' });
+  }));
+  const list = s => Object.entries(ppl).filter(([, x]) => x[s].length).map(([id, x]) => ({ t: byId(id), items: x[s] }))
+    .sort((a, b) => b.items.length - a.items.length || byFirst(a.t, b.t));
+  const full = [...seen].filter(id => !ppl[id] && !kis.has(id)).length;
+  return { rs, sm: sumCounts(rs.map(r => r.counts)), tot: addCounts(rs.map(r => r.counts)), a: list('a'), l: list('l'), e: list('e'), kis: [...kis].map(byId).filter(Boolean).sort(byFirst), full };
+}
+function daySumHTML(D, day) {
+  const isToday = sameDay(day, new Date());
+  if (!D.sm) return `<div class="empty">${ic('cal', 30, 1.5)}<div style="margin-top:8px">${isToday ? 'עוד לא נרשמה נוכחות היום' : 'לא נרשמה נוכחות ביום הזה'}</div></div>`
+    + (D.kis.length ? `<div class="grp">בכיסופים <small>${D.kis.length}</small></div>` + D.kis.map(kisRowHTML).join('') : '');
+  const slotLine = x => esc(x.r.title) + ' <span dir="ltr">' + hm(x.r.start) + '</span>';
+  const who = (arr, s, label) => !arr.length ? '' : `<div class="grp">${label} <small>${arr.length}</small></div>` + arr.map(({ t, items }) => {
+    const notes = s === 'e' ? [...new Set(items.map(x => x.n).filter(Boolean))] : [];
+    return `<div class="tr"><div class="av ${t.gender}">${esc(initials(t))}</div><div class="tr-name"><b>${esc(fullName(t))}</b><small class="wrap">${notes.length ? esc(notes.join(', ')) + ' · ' : ''}${items.map(slotLine).join(' · ')}</small></div>${items.length > 1 ? `<span class="cnt ${s}">${items.length}</span>` : ''}</div>`;
+  }).join('');
+  const sm = D.sm;
+  return `<div class="sum-hero"><div class="big"><b>${Math.round(sm.present)}</b><span>מתוך ${Math.round(sm.total)}<br>בממוצע${isToday ? ' עד עכשיו' : ''}</span></div><div class="pct"><b>${sm.pct}%</b><span>נוכחות</span></div></div>
+    ${pbar(D.tot)}
+    <div class="stats four">
+      <div class="stat bad"><b>${sm.a}</b><span>חיסורים</span></div><div class="stat late"><b>${sm.l}</b><span>איחורים</span></div>
+      <div class="stat exc"><b>${sm.e}</b><span>באישור</span></div><div class="stat kis"><b>${D.kis.length}</b><span>כיסופים</span></div></div>
+    <div class="sum-note">${nSlots(sm.n)} עם נוכחות${D.full ? ` · ${plural(D.full, 'חניך אחד', 'חניכים')} בנוכחות מלאה` : ''}</div>
+    ${!D.a.length && !D.l.length ? `<div class="sum-good">${ic('check', 19, 2.4)}אף אחד לא חיסר ולא איחר</div>` : ''}
+    ${who(D.a, 'a', 'חיסרו')}${who(D.l, 'l', 'איחרו')}${who(D.e, 'e', 'באישור')}
+    ${D.kis.length ? `<div class="grp">בכיסופים <small>לא נספרים</small></div>` + D.kis.map(kisRowHTML).join('') : ''}
+    <div class="grp">משבצות <small>${sm.n}</small></div>
+    ${D.rs.map(r => { const c = r.counts; return `<button class="slotrow" data-x="slot" data-key="${esc(r.key)}"><span class="tm" dir="ltr">${hm(r.start)}</span><div class="sr-main"><b>${esc(r.title)}${r.audience === 'm' ? ' · בנים' : r.audience === 'f' ? ' · בנות' : ''}</b>${pbar(c)}</div><span class="sr-n"><b>${c.p + c.l}</b>/${c.total}</span><span style="color:var(--faint)">${ic('chevL', 16)}</span></button>`; }).join('')}`;
+}
+const kisRowHTML = t => `<div class="tr kis"><div class="av ${t.gender}">${esc(initials(t))}</div><div class="tr-name"><b>${esc(fullName(t))}</b><small>${t.gender === 'f' ? 'הייתה' : 'היה'} בכיסופים</small></div></div>`;
+function daySumText(D, day) {
+  // one person per line, with the slots after the name (and the reason, for a permit)
+  const block = (arr, label, s) => !arr.length ? [] : ['', `*${label} (${arr.length}):*`, ...arr.map(({ t, items }) => {
+    const why = s === 'e' ? [...new Set(items.map(x => x.n).filter(Boolean))].join(', ') : '';
+    return `• ${fullName(t)}${why ? ` (${why})` : ''}: ${items.map(x => x.r.title).join(', ')}`;
+  })];
+  const out = [`*סיכום יומי – ${dayTitle(day)}*`];
+  if (!D.sm) out.push('לא נרשמה נוכחות ביום הזה');
+  else {
+    out.push(`ממוצע נוכחות: ${Math.round(D.sm.present)} מתוך ${Math.round(D.sm.total)} (${D.sm.pct}%) ${D.sm.n === 1 ? 'במשבצת אחת' : `ב־${D.sm.n} משבצות`}`);
+    if (!D.a.length && !D.l.length) out.push('', 'כולם הגיעו לכל המשבצות');
+    out.push(...block(D.a, 'חיסרו', 'a'), ...block(D.l, 'איחרו', 'l'), ...block(D.e, 'באישור', 'e'));
+  }
+  if (D.kis.length) out.push('', `*כיסופים:* ${D.kis.map(fullName).join(', ')}`);
+  return out.join('\n');
+}
+async function openDaySummary(day) {
+  day = dayStart(day);
+  let D = null, err = '';
+  const sh = openSheet(`<div class="sh-head"><div class="t"><h2>סיכום יומי</h2><p>${esc(dayTitle(day))} · ${hebDate(day)}</p></div><button class="xbtn" data-act="close" aria-label="סגירה">${ic('close', 18)}</button></div>
+    <div class="sh-body" id="sumBody"></div>
+    <div class="sh-foot" id="sumFoot" hidden><button class="btn" data-x="copy">${ic('copy', 18)} העתק</button><button class="btn primary" data-x="wa"><span style="display:inline-flex;transform:scaleX(-1)">${ic('send', 19)}</span> שליחה בוואטסאפ</button></div>`, {
+    full: true, onClose: () => { if (S.afterAtt === load) S.afterAtt = null; S.sumEvs = null; },
+  });
+  const body = $('#sumBody', sh.el), foot = $('#sumFoot', sh.el);
+  const draw = () => {
+    if (sh.closed) return;
+    body.innerHTML = D ? daySumHTML(D, day) : err ? `<div class="note err" style="margin:8px 0">${ic('x', 18)}<div><b>לא הצלחתי לטעון</b><div>${esc(err)}</div><button class="btn sm" data-x="retry" style="margin-top:10px">נסה שוב</button></div></div>`
+      : '<div class="skel" style="height:96px;margin:6px 0 12px"></div><div class="skel"></div><div class="skel"></div>';
+    foot.hidden = !(D && (D.sm || D.kis.length));
+  };
+  async function load() {
+    err = '';
+    try {
+      const recs = await API.call('range', { from: day.toISOString(), to: addDays(day, 1).toISOString() });
+      D = buildDaySum(recs || [], day);
+      S.sumEvs = D.rs.map(r => ({ key: r.key, title: r.title, start: r.start, end: r.end, location: '', adhoc: !!r.adhoc, requires: true, auto: true, att: { counts: r.counts, audience: r.audience } }));
+    } catch (e) { if (e.code === 'auth') return; err = e.message; }
+    draw();
+  }
+  S.afterAtt = load;
+  draw(); load();
+  sh.el.addEventListener('click', async e => {
+    const x = e.target.closest('[data-x]'); if (!x) return;
+    if (x.dataset.x === 'retry') { draw(); return load(); }
+    if (x.dataset.x === 'slot') { haptic(5); return openAttendance(x.dataset.key); }
+    if (!D) return;
+    const t = daySumText(D, day);
+    if (x.dataset.x === 'copy') toast(await copyText(t) ? 'הועתק' : 'לא הצלחתי להעתיק');
+    if (x.dataset.x === 'wa') { const url = 'https://wa.me/?text=' + encodeURIComponent(t); if (!window.open(url, '_blank')) location.href = url; }
+  });
+  return sh;
+}
+
+/* settings: a month calendar. Each day shows its attendance; a tap shows the average, and the full summary is one more tap */
+function calmState() {
+  if (!S.calm) { const t = dayStart(new Date()); S.calm = { m: new Date(t.getFullYear(), t.getMonth(), 1), sel: null, data: {}, loading: false, dx: 0 }; }
+  return S.calm;
+}
+const monthKey = m => m.getFullYear() + '-' + pad(m.getMonth() + 1);
+async function loadMonth() {
+  const C = calmState(), m = C.m, mk = monthKey(m);
+  C.data = store.get('calm:' + mk, C.data && C.mk === mk ? C.data : {}); C.mk = mk;
+  C.loading = true; drawCalm();
+  try {
+    const data = await API.call('days', { from: m.toISOString(), to: new Date(m.getFullYear(), m.getMonth() + 1, 1).toISOString() });
+    if (C.mk !== mk) return;
+    C.data = data || {}; store.set('calm:' + mk, C.data);
+  } catch (e) { if (C.mk !== mk) return; }
+  C.loading = false;
+  if (!C.sel) { // start on the latest day that has attendance, or today
+    const t = dayStart(new Date()), keys = Object.keys(C.data).sort();
+    const thisMonth = m.getFullYear() === t.getFullYear() && m.getMonth() === t.getMonth();
+    C.sel = thisMonth && C.data[dkey(t)] ? t.getTime() : keys.length ? new Date(keys[keys.length - 1] + 'T00:00').getTime() : thisMonth ? t.getTime() : null;
+  }
+  drawCalm();
+}
+function calmHTML() {
+  const C = calmState(), m = C.m, today = dayStart(new Date());
+  const y = m.getFullYear(), mo = m.getMonth(), n = new Date(y, mo + 1, 0).getDate();
+  const isNow = y === today.getFullYear() && mo === today.getMonth();
+  let cells = '';
+  for (let i = 0; i < m.getDay(); i++) cells += '<span></span>';
+  for (let i = 1; i <= n; i++) {
+    const d = new Date(y, mo, i), k = dkey(d), sm = C.data[k], fut = d > today;
+    cells += `<button class="cd${sameDay(d, today) ? ' today' : ''}${C.sel === d.getTime() ? ' on' : ''}" data-act="calm-day" data-t="${d.getTime()}" ${fut ? 'disabled' : ''} aria-label="${esc(dayTitle(d))}${sm ? ` · ${sm.pct}%` : ''}"><b>${i}</b><i class="${sm ? tone(sm.pct) : ''}">${sm ? sm.pct + '%' : ''}</i></button>`;
+  }
+  let sel = '';
+  if (C.sel) {
+    const d = new Date(C.sel), sm = C.data[dkey(d)];
+    sel = `<div class="calm-sel"><div class="cs-t"><b>${esc(dayTitle(d))}</b><small>${hebDate(d)}</small></div>
+      ${sm ? `<div class="cs-avg"><b>${Math.round(sm.present)}</b><span>מתוך ${Math.round(sm.total)} בממוצע · ${sm.pct}%<small>${nSlots(sm.n)} · ${sm.a ? plural(sm.a, 'חיסור אחד', 'חיסורים') : 'בלי חיסורים'} · ${sm.l ? plural(sm.l, 'איחור אחד', 'איחורים') : 'בלי איחורים'}</small></span></div>
+        <button class="btn sm primary block" data-act="calm-sum">סיכום מלא</button>`
+      : `<div class="hint" style="margin:8px 0 2px">${C.loading ? 'טוען…' : sameDay(d, today) ? 'עוד לא נרשמה נוכחות היום' : 'לא נרשמה נוכחות ביום הזה'}</div>`}</div>`;
+  }
+  return `<section class="box" id="calm">
+    <div class="calm-head"><h3>לוח שנה</h3><div class="calm-nav"><button data-act="calm-mon" data-d="-1" aria-label="החודש הקודם">${ic('chevR', 18, 2)}</button><b>${esc(fmt(m, { month: 'long', year: 'numeric' }))}</b><button data-act="calm-mon" data-d="1" aria-label="החודש הבא" ${isNow ? 'disabled' : ''}>${ic('chevL', 18, 2)}</button></div></div>
+    <div class="calm-dow">${['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'].map(x => `<span>${x}</span>`).join('')}</div>
+    <div class="calm-grid${C.dx ? ' in' : ''}" style="--calm-dx:${-C.dx * 14}px">${cells}</div>
+    ${sel}
+  </section>`;
+}
+function drawCalm() { const el = $('#calm'); if (el) el.outerHTML = calmHTML(); calmState().dx = 0; }
 
 /* ═════════ PEOPLE ═════════ */
 function weekStats() {
@@ -1710,11 +1966,7 @@ function settingsBody() {
     <label class="field"><textarea id="fSkip" style="min-height:76px">${esc(c.skipWords || DEF_SKIP)}</textarea></label>
     <button class="btn sm" data-act="save-skip" style="margin-top:10px">שמירה</button>
   </section>
-  <section class="box">
-    <h3>הודעת חסרים</h3>
-    <label class="field"><span>חתימה בסוף ההודעה (לא חובה)</span><input type="text" id="fSig" value="${esc(c.signature || '')}" placeholder="למשל: צוות המכינה"></label>
-    <button class="btn sm" data-act="save-sig" style="margin-top:10px">שמירה</button>
-  </section>
+  ${calmHTML()}
   ${!S.demo ? `<section class="box">
     <h3>אבטחה</h3>
     <label class="field"><span>סיסמה חדשה</span><input type="password" id="fPw" autocomplete="new-password" minlength="6"></label>
@@ -1754,6 +2006,16 @@ const ACTS = {
   'sel-day': el => { const d = dayStart(new Date(+el.dataset.t)); if (d.getTime() === S.day.getTime()) return; haptic(5); goToDay(d); },
   adhoc: () => openAdhoc(),
   'sync-now': () => { haptic(5); S.eventsDay = null; refreshAll(); },
+  'day-sum': () => { haptic(5); openDaySummary(S.day); },
+  'calm-day': el => { const C = calmState(), t = +el.dataset.t; if (C.sel === t) return; haptic(4); C.sel = t; drawCalm(); },
+  'calm-mon': el => {
+    const C = calmState(), d = +el.dataset.d, t = dayStart(new Date());
+    const m = new Date(C.m.getFullYear(), C.m.getMonth() + d, 1);
+    if (m > t) return;
+    haptic(4); C.m = m; C.dx = d; C.sel = null; C.data = store.get('calm:' + monthKey(m), {}); C.mk = monthKey(m);
+    loadMonth();
+  },
+  'calm-sum': () => { const C = calmState(); if (C.sel) openDaySummary(new Date(C.sel)); },
   'open-ev': el => openAttendance(el.dataset.key),
   'ev-opts': el => openEventOpts(el.dataset.key),
   /* ✓ in the attendance sheet: send what's marked right now, then close */
@@ -1794,7 +2056,6 @@ const ACTS = {
     });
   },
   'save-skip': el => withBusy(el, async () => { try { await saveSettings({ skipWords: $('#fSkip').value }); S.eventsDay = null; loadEvents(true); } catch (e) { toast(e.message, 'err'); } })(),
-  'save-sig': el => withBusy(el, async () => { try { await saveSettings({ signature: $('#fSig').value }); } catch (e) { toast(e.message, 'err'); } })(),
   'change-pw': el => withBusy(el, async () => {
     const v = $('#fPw').value; if (v.length < 6) { toast('לפחות 6 תווים', 'err'); return; }
     try { const r = await API.call('changePw', { newPw: v }); S.token = r.token; store.set('token', r.token); $('#fPw').value = ''; toast('הסיסמה שונתה'); } catch (e) { toast(e.message, 'err'); }
