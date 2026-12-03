@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import { getStore } from '@netlify/blobs';
 import { parseICS, expand, localDate, localHM, localWeekday, DEFAULT_TZ } from './ical.mjs';
 
-export const VERSION = '2.6.0';
+export const VERSION = '2.7.0';
 // יומן המכינה – קבוע באפליקציה
 export const ICAL_URL = 'https://calendar.google.com/calendar/ical/713d99d4679457d06e2857710ef7f613fff7115c84498e13d3c2ccd6da11d50c%40group.calendar.google.com/public/basic.ics';
 const TZ = DEFAULT_TZ;
@@ -234,6 +234,23 @@ export function sumCounts(list) {
   return { n: cs.length, present: +(s.in / cs.length).toFixed(2), total: +(s.total / cs.length).toFixed(2), pct: Math.round(s.in / s.total * 100), a: s.a, l: s.l, e: s.e };
 }
 
+// a whole period for the export: a summary per day, and per trainee how many slots they were present, late, absent or on a permit
+export function reportOf(recs) {
+  const byDay = {}, people = {};
+  for (const r of recs) {
+    if (!r || !counted(r.counts)) continue;
+    (byDay[r.date] = byDay[r.date] || []).push(r.counts);
+    for (const [id, m] of Object.entries(r.marks || {})) {
+      if (!m || !['p', 'a', 'l', 'e'].includes(m.s)) continue;
+      const x = people[id] = people[id] || { p: 0, a: 0, l: 0, e: 0 };
+      x[m.s]++;
+    }
+  }
+  const days = {};
+  for (const [d, cs] of Object.entries(byDay)) days[d] = sumCounts(cs);
+  return { days, people };
+}
+
 /* ═══════════ actions ═══════════ */
 const ACTIONS = {
   async ping() {
@@ -300,6 +317,18 @@ const ACTIONS = {
     const out = {};
     dates.forEach((d, i) => { const sm = sumCounts(Object.values(maps[i] || {}).map(x => x && x.counts)); if (sm) out[d] = sm; });
     return out;
+  },
+  async report(r) { // the export in settings: up to a year, read in batches
+    const from = Date.parse(r.from), to = Date.parse(r.to);
+    if (!(to > from) || to - from > 370 * DAY) throw httpErr('bad', 'טווח תאריכים לא תקין');
+    const dates = [];
+    for (let t = from + 12 * 3600e3; t < to; t += DAY) { const d = localDate(t); if (!dates.includes(d)) dates.push(d); } // midday, so a clock change never skips a date
+    const recs = [];
+    for (let i = 0; i < dates.length; i += 25) {
+      const part = dates.slice(i, i + 25), maps = await Promise.all(part.map(d => getJ('day/' + d, {})));
+      part.forEach((d, j) => Object.values(maps[j] || {}).forEach(x => recs.push({ ...x, date: d })));
+    }
+    return reportOf(recs);
   },
   trainees: getTrainees,
   async saveTrainees(r) {
